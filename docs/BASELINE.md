@@ -18,6 +18,7 @@ Commands below run from that checkout. Package names and brand-specific environm
 | mpv | v0.42.0-38-gbcde6b93c, built 2026-11-11 | **verified**, `mpv --version` |
 | yt-dlp | 2026.08.19 | **verified**, `yt-dlp --version`; newer than requested minimum |
 | Deno | 2.9.8; V8 15.0.245.2-rusty; TypeScript 6.0.3 | **verified**, `deno --version` |
+| MSVC / Windows SDK | Build Tools 2022 17.14.45 (17.14.37906.3); VC toolset 14.44.35207; SDK 10.0.26100.0; vswhere reports complete/launchable, no reboot required | **verified**, native installation inspection |
 | Linux / macOS | No local runtime available | **unverified** |
 
 Rust executables are in the user's Cargo bin directory; mpv and Deno are in the per-user LastWave tools directory. Commands extend their process PATH to include those directories. No cookies or account credentials were used for these checks.
@@ -26,11 +27,11 @@ Rust executables are in the user's Cargo bin directory; mpv and Deno are in the 
 
 | Command | Observed result | Status |
 | --- | --- | --- |
-| `cargo build --locked --no-default-features --features ytmusic` | Failed compiling dependency build scripts because MSVC `link.exe` was not found; project code not reached | **unverified**, initial attempt failed |
-| `cargo test --workspace --locked` | Exit 101 at dependency build scripts with missing `link.exe`; no tests executed | **unverified**, initial attempt failed |
-| `cargo run --locked --no-default-features --features ytmusic -- demo` | Build failed with the same missing linker before demo launch | **unverified**, initial attempt failed |
+| `cargo build --locked --no-default-features --features ytmusic` | Initial attempt failed before project code because MSVC `link.exe` was missing. After native tools and SDK were installed, exit 101 while compiling the Unix-only player transport on Windows (10 errors involving Unix socket/descriptor types and platform dependencies). | **verified baseline failure**, final log `baseline-build-native-final.log` |
+| `cargo test --workspace --locked` | Initial attempt failed before tests because `link.exe` was missing. Post-install retry exits 101 compiling the same Windows-incompatible player module; no tests run. | **verified baseline failure**, final log `baseline-tests-native-final.log` |
+| `cargo run --locked --no-default-features --features ytmusic -- demo` | Initial attempt failed before demo because `link.exe` was missing. Post-install retry exits 101 compiling the same Windows-incompatible player module; demo does not start. | **verified baseline failure**, final log `baseline-demo-native-final.log` |
 
-Native Visual C++ tools and Windows SDK installation is in progress. The first attempts preserve evidence of the initial environment; retries after installation will be appended below. The reference is Unix-oriented: even a working linker will not itself establish Windows compatibility. Known source inspection blockers include unguarded Unix mpv sockets/file descriptors, Linux-style browser discovery on Windows and Unix-only player test fixtures.
+Native Visual C++ tools and Windows SDK installation completed successfully; all three untouched-reference retries then reached application code and failed because the player transport uses Unix-only sockets and file descriptors without Windows gates. The Windows failure is reproducible and distinct from the initial missing-linker setup problem. Known source inspection blockers also include Linux-style browser discovery on Windows and Unix-only player test fixtures.
 
 ## Runtime dependency check
 
@@ -38,6 +39,6 @@ Native Visual C++ tools and Windows SDK installation is in progress. The first a
 
 ## Evidence files and remaining gates
 
-Local raw logs: `baseline-environment.log`, `baseline-build.log`, `baseline-tests.log`, `baseline-demo.log`, `baseline-mpv-null.log`. These are outside this repository.
+Local raw logs: `baseline-environment.log`, `baseline-build.log`, `baseline-tests.log`, `baseline-demo.log`, `baseline-mpv-null.log`, `baseline-build-native-final.log`, `baseline-tests-native-final.log`, and `baseline-demo-native-final.log`. They are outside this repository.
 
-Pending: a post-install untouched build/test/demo retry; an account-free demo/fake-test fallback if the full build is platform-blocked; Linux and macOS builds; all real application playback, network service checks and long-running audio tests. No tests have been deleted, skipped by this work or weakened to obtain a pass.
+Pending: Linux and macOS baseline runs; all real signed-in service checks and hardware playback. The post-install Windows baseline is complete, including its platform build failure. No tests were deleted, skipped by this work or weakened to obtain a pass.
