@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=lastwave
+GenericName=Music Player
+Comment=YouTube Music and your own library in your terminal
+Exec=lastwave
+Icon=lastwave
+Terminal=true
+Categories=AudioVideo;Audio;Player;
+Keywords=music;youtube;lossless;player;
+X-lastwave-launcher=true
