@@ -1,0 +1,14 @@
+/target/
+/.local/
+/test-results/
+*.log
+*.tmp
+.env
+.env.*
+!.env.example
+cookies.txt
+cookies.json
+credentials.json
+auth.json
+.DS_Store
+Thumbs.db

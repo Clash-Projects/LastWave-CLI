@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="240" viewBox="0 0 960 240" role="img" aria-label="LastWave CLI">
+  <rect width="960" height="240" rx="28" fill="#0b1118"/>
+  <path d="M62 120h22l15-37 22 76 25-108 24 138 24-94 18 25h31" fill="none" stroke="#65d6c4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="287" y="135" fill="#f0f5f8" font-family="Consolas,monospace" font-size="66" font-weight="700" letter-spacing="-2">LastWave</text>
+  <text x="292" y="175" fill="#65d6c4" font-family="Consolas,monospace" font-size="22" letter-spacing="8">MUSIC IN MOTION / CLI</text>
+</svg>
