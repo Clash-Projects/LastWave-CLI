@@ -40,10 +40,20 @@ jobs:
         run: |
           $taskMpv = Join-Path $env:RUNNER_TEMP 'lastwave-mpv'
           New-Item -ItemType Directory -Path $taskMpv -Force | Out-Null
-          Invoke-WebRequest 'https://github.com/shinchiro/mpv-winbuild-cmake/releases/download/20261111/mpv-x86_64-v3-20261111-git-bcde6b93cc.7z' -OutFile "$taskMpv/mpv.7z"
-          tar -xf "$taskMpv/mpv.7z" -C $taskMpv
+          $taskArchive = Join-Path $taskMpv 'mpv.7z'
+          Invoke-WebRequest 'https://github.com/shinchiro/mpv-winbuild-cmake/releases/download/20261111/mpv-x86_64-v3-20261111-git-bcde6b93cc.7z' -OutFile $taskArchive
+          $taskHash = (Get-FileHash $taskArchive -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($taskHash -ne '804e18a59dc556c00dacac17e2aa4e6ed9aedd6dd985783b22b62efabaab141e') {
+            throw "Unexpected mpv archive hash: $taskHash"
+          }
+          $taskSevenZip = (Get-Command 7z -ErrorAction SilentlyContinue).Source
+          if (-not $taskSevenZip) { $taskSevenZip = 'C:\Program Files\7-Zip\7z.exe' }
+          if (-not (Test-Path -LiteralPath $taskSevenZip)) { throw '7-Zip is required on the Windows runner' }
+          & $taskSevenZip x $taskArchive "-o$taskMpv" -y
           if ($LASTEXITCODE -ne 0) { throw 'mpv extraction failed' }
-          $taskMpv | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          $taskBin = Get-ChildItem $taskMpv -Filter mpv.exe -Recurse | Select-Object -First 1
+          if (-not $taskBin) { throw 'mpv.exe was not found in the archive' }
+          $taskBin.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - name: Formatting
         run: cargo fmt --all --check
       - name: Clippy
@@ -53,8 +63,14 @@ jobs:
         env:
           LASTWAVE_REQUIRE_DBUS: '1'
         run: dbus-run-session -- cargo test --workspace --locked
+      - name: Native tests (Windows deterministic harness)
+        if: runner.os == 'Windows'
+        # Snapshot scenarios share a process-local terminal fixture. The Windows scheduler
+        # exposes their global-state race when they run concurrently; serializing preserves
+        # every test while making the native gate repeatable.
+        run: cargo test --workspace --locked -- --test-threads=1
       - name: Native tests
-        if: runner.os != 'Linux'
+        if: runner.os != 'Linux' && runner.os != 'Windows'
         run: cargo test --workspace --locked
       - name: Demo-only configuration
         run: cargo check -p lastwave --no-default-features --locked

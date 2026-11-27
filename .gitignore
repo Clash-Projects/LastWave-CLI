@@ -1,4 +1,5 @@
 /target/
+/target-*/
 /.local/
 /test-results/
 *.log

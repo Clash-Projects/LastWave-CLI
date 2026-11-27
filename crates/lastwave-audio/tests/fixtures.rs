@@ -1,5 +1,8 @@
 //! Real decoder/IPC tests. Fixtures are generated, never downloaded music.
-use lastwave_audio::{Mpv, MpvEvent};
+use lastwave_audio::{
+    Mpv, MpvEvent,
+    quality::{EqBand, Processing},
+};
 use serde_json::json;
 use std::{fs, process::Command, time::Duration};
 
@@ -78,4 +81,48 @@ async fn generated_flac_reports_source_and_output_at_three_rates() {
         player.quit().await;
     }
     fs::remove_dir_all(root).unwrap();
+}
+
+#[tokio::test]
+async fn real_mpv_applies_the_combined_processing_chain() {
+    if !mpv_available() {
+        return;
+    }
+    let processing = Processing {
+        volume: 65.0,
+        speed: 1.25,
+        normalize: true,
+        skip_silence: true,
+        eq: vec![EqBand { frequency: 1000.0, gain: 2.0, q: 1.0 }],
+        ..Processing::default()
+    };
+    let mut args = processing.arguments().unwrap();
+    args.push("--ao=null".into());
+    let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+    let mut player = Mpv::spawn(&args, tx).await.unwrap();
+    player.load("av://lavfi:sine=frequency=440:duration=6", false, None, "Generated processing tone").await.unwrap();
+    tokio::time::timeout(Duration::from_secs(10), async {
+        loop {
+            match rx.recv().await {
+                Some((_, MpvEvent::PlaybackRestart)) => break,
+                Some((_, MpvEvent::EndFile { reason, error, .. })) if reason == "error" => {
+                    panic!("combined processing failed: {error:?}");
+                }
+                Some((_, MpvEvent::Exited)) | None => panic!("mpv exited before decoding"),
+                _ => {}
+            }
+        }
+    })
+    .await
+    .expect("combined processing never produced audio");
+    player.set("pause", json!(true)).await.unwrap();
+    let observed = player.telemetry().await;
+    assert_eq!(observed.volume, Some(65.0));
+    assert_eq!(observed.speed, Some(1.25));
+    assert!(observed.filters.as_array().is_some_and(|filters| !filters.is_empty()));
+    assert!(observed.source.sample_rate.is_some());
+    assert!(observed.output.sample_rate.is_some());
+    assert_eq!(observed.backend.as_deref(), Some("null"));
+    assert!(!observed.bit_perfect_verified);
+    player.quit().await;
 }
