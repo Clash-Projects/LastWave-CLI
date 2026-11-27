@@ -1,0 +1,62 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    name: Rust / ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      CARGO_TERM_COLOR: always
+      LASTWAVE_REQUIRE_MPV: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Rust toolchain
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup component add rustfmt clippy
+      - name: Linux dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y mpv dbus-x11 pkg-config
+      - name: macOS dependencies
+        if: runner.os == 'macOS'
+        run: brew install mpv
+      - name: Windows mpv
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $taskMpv = Join-Path $env:RUNNER_TEMP 'lastwave-mpv'
+          New-Item -ItemType Directory -Path $taskMpv -Force | Out-Null
+          Invoke-WebRequest 'https://github.com/shinchiro/mpv-winbuild-cmake/releases/download/20261111/mpv-x86_64-v3-20261111-git-bcde6b93cc.7z' -OutFile "$taskMpv/mpv.7z"
+          tar -xf "$taskMpv/mpv.7z" -C $taskMpv
+          if ($LASTEXITCODE -ne 0) { throw 'mpv extraction failed' }
+          $taskMpv | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Formatting
+        run: cargo fmt --all --check
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Linux tests with session bus
+        if: runner.os == 'Linux'
+        env:
+          LASTWAVE_REQUIRE_DBUS: '1'
+        run: dbus-run-session -- cargo test --workspace --locked
+      - name: Native tests
+        if: runner.os != 'Linux'
+        run: cargo test --workspace --locked
+      - name: Demo-only configuration
+        run: cargo check -p lastwave --no-default-features --locked
+      - name: Release build
+        run: cargo build --release --locked
