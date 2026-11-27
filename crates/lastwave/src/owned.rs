@@ -264,17 +264,20 @@ pub async fn source(paths: &Paths, action: SourceAction) -> Result<()> {
 }
 
 async fn playback(location: &str, headers: BTreeMap<String, String>, options: AudioOptions) -> Result<()> {
-    let mut args = options.processing().arguments()?;
+    let args = options.processing().arguments()?;
+    let mut fields = Vec::new();
     for (key, value) in headers {
         if key.contains(['\r', '\n', ':']) || value.contains(['\r', '\n']) {
             bail!("Invalid stream authorization header");
         }
-        // mpv's length-prefix quoting preserves commas in values.
-        let field = format!("{key}: {value}");
-        args.push(format!("--http-header-fields-append=%{}%{field}", field.len()));
+        fields.push(format!("{key}: {value}"));
     }
     let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
     let mut player = Mpv::spawn(&args, tx).await?;
+    // Authorization stays in private IPC, never in process command lines.
+    if !fields.is_empty() {
+        player.set("http-header-fields", json!(fields)).await?;
+    }
     player.load(location, false, None, "LastWave owned library").await?;
     let deadline = tokio::time::sleep(Duration::from_secs(options.sleep.unwrap_or(u64::from(u32::MAX))));
     tokio::pin!(deadline);
