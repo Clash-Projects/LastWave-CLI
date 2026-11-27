@@ -1,0 +1,23 @@
+name: Bug report
+description: Report a reproducible problem in LastWave CLI.
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction
+      description: Steps, expected behavior, and what happened.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: LastWave version, OS, terminal, mpv, yt-dlp and Deno versions.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Redacted diagnostics
+      description: Remove cookies, authorization headers, tokens, private server URLs and personal information before posting.
+      render: text
