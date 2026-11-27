@@ -89,8 +89,14 @@ impl Secret {
             Secret::File(path) => {
                 write_private(path, bytes).with_context(|| format!("{} is not writable", path.display()))
             }
-            Secret::Keychain { name, .. } => {
-                lastwave_os::secrets::set(name, bytes).context("Saving to the keychain failed")
+            Secret::Keychain { name, file } => {
+                lastwave_os::secrets::set(name, bytes).context("Saving to the keychain failed")?;
+                // An older plaintext login must never overwrite the newly saved protected value.
+                match fs::remove_file(file) {
+                    Ok(()) => Ok(()),
+                    Err(err) if err.kind() == io::ErrorKind::NotFound => Ok(()),
+                    Err(err) => Err(err).context("Removing the previous plaintext sign-in failed"),
+                }
             }
         }
     }
@@ -135,7 +141,13 @@ pub fn write_private(path: &Path, contents: &[u8]) -> io::Result<()> {
     options.write(true).create(true).truncate(true);
     #[cfg(unix)]
     std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
-    options.open(path)?.write_all(contents)
+    let mut file = options.open(path)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        file.set_permissions(fs::Permissions::from_mode(0o600))?;
+    }
+    file.write_all(contents)
 }
 
 #[cfg(test)]
@@ -165,6 +177,36 @@ mod tests {
         assert_eq!(secret.read().unwrap(), None);
         secret.delete().unwrap();
         fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn tightens_permissions_when_replacing_an_existing_secret() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = scratch("secret-permissions");
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("cookies.txt");
+        fs::write(&path, b"old fixture").unwrap();
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o644)).unwrap();
+        write_private(&path, b"new fixture").unwrap();
+        assert_eq!(fs::metadata(&path).unwrap().permissions().mode() & 0o777, 0o600);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_new_protected_login_replaces_stale_plaintext() {
+        let dir = scratch("dpapi-replace");
+        let name: &'static str = format!("test-{}-replace", std::process::id()).leak();
+        let file = dir.join("cookies.txt");
+        let secret = Secret::Keychain { name, file: file.clone() };
+        write_private(&file, b"stale synthetic login").unwrap();
+        secret.write(b"fresh synthetic login").unwrap();
+        assert!(!file.exists());
+        let read = secret.read().unwrap();
+        secret.delete().unwrap();
+        fs::remove_dir_all(dir).unwrap();
+        assert_eq!(read.as_deref(), Some(b"fresh synthetic login".as_slice()));
     }
 
     #[cfg(windows)]
