@@ -151,7 +151,7 @@ fn resolution_failure(stderr: &str) -> &'static str {
         || message.contains("video unavailable")
         || message.contains("video has been removed")
     {
-        "This video is unavailable to the signed-out player"
+        "This video is unavailable to the current playback session"
     } else if message.contains("requested format is not available") {
         "YouTube did not provide a playable audio format"
     } else if message.contains("timed out")

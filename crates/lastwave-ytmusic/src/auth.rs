@@ -396,7 +396,7 @@ async fn export(paths: &Paths, spec: &str) -> Result<(Jar, String)> {
 
 /// A unique, exclusively created file for one yt-dlp cookie export. Its name is not shared
 /// between renewals, and dropping it removes the all-site cookie dump on every return path.
-struct PrivateCookieExport(PathBuf);
+pub(crate) struct PrivateCookieExport(PathBuf);
 
 impl PrivateCookieExport {
     fn create(dir: &Path) -> Result<Self> {
@@ -423,9 +423,19 @@ impl PrivateCookieExport {
         bail!("Couldn't allocate a unique browser cookie export file")
     }
 
-    fn path(&self) -> &Path {
+    pub(crate) fn path(&self) -> &Path {
         &self.0
     }
+}
+
+/// Gives yt-dlp a disposable snapshot of the saved YouTube session. The durable
+/// credential store (including Windows DPAPI bytes) is never passed to the child.
+pub(crate) fn playback_export(client: &YtMusic) -> Result<Option<PrivateCookieExport>> {
+    let Some(jar) = client.api().jar() else { return Ok(None) };
+    let paths = client.inner.paths.as_ref().context("Playback needs a saved YouTube sign-in")?;
+    let file = PrivateCookieExport::create(&private_dir(paths)?)?;
+    fs::write(file.path(), jar.youtube_only().to_text()).context("Couldn't prepare private playback sign-in")?;
+    Ok(Some(file))
 }
 
 impl Drop for PrivateCookieExport {
@@ -656,6 +666,32 @@ mod tests {
         assert!(jar.to_text().contains("SAPISID"));
         assert!(!jar.to_text().contains("bank.example"));
         assert!(!jar.to_text().contains("LSID"));
+    }
+
+    #[test]
+    fn playback_uses_a_disposable_youtube_only_cookie_snapshot() {
+        let saved_paths = paths("playback-export");
+        let sign_in = from_cookie_header("SAPISID=abc; LOGIN_INFO=def").unwrap();
+        sign_in.save(&saved_paths).unwrap();
+        let client = YtMusic::new(&saved_paths).unwrap();
+        let mut jar = client.api().jar().unwrap();
+        jar.update("bank.example", "session=not-youtube; Secure");
+        client.api().renew(jar);
+        let export = playback_export(&client).unwrap().unwrap();
+        let file = export.path().to_owned();
+        let text = fs::read_to_string(&file).unwrap();
+        assert!(text.contains("SAPISID"));
+        assert!(!text.contains("not-youtube"));
+        assert_ne!(file, saved_paths.ytmusic_cookies().file());
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(fs::metadata(&file).unwrap().permissions().mode() & 0o777, 0o600);
+        }
+        drop(export);
+        assert!(!file.exists());
+        let signed_out = paths("playback-signed-out");
+        assert!(playback_export(&YtMusic::new(&signed_out).unwrap()).unwrap().is_none());
     }
 
     #[test]
