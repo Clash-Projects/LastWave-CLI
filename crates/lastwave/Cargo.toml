@@ -1,0 +1,39 @@
+[package]
+name = "lastwave"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Music in your terminal: YouTube Music and your own library"
+
+# The music services built in; a release ships one build per choice. Without any, only
+# `lastwave demo` runs.
+[features]
+default = ["ytmusic"]
+ytmusic = ["lastwave-tui/ytmusic", "dep:lastwave-ytmusic", "dep:crossterm"]
+
+[dependencies]
+lastwave-audio = { path = "../lastwave-audio" }
+lastwave-sources = { path = "../lastwave-sources" }
+lastwave-core.workspace = true
+lastwave-ytmusic = { workspace = true, optional = true }
+lastwave-tui.workspace = true
+lastwave-os.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+# Picking the browser to sign in to YouTube Music with, by its arrow keys.
+crossterm = { workspace = true, optional = true }
+libc.workspace = true
+reqwest.workspace = true
+rustls.workspace = true
+serde_json.workspace = true
+serde.workspace = true
+toml.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+unicode-width.workspace = true
+
