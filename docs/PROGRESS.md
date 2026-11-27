@@ -8,7 +8,9 @@ Phase 0 — baseline and repository setup. Updated 2026-11-28 (Asia/Kolkata).
 
 - Public repository created under Pyrexus/LastWave-CLI with project description and topics.
 - Original project wordmark and introductory documentation added.
-- Local source references identified; parallel terminal and desktop analysis underway.
+- Terminal, Desktop and Firebird source assessments, architecture and 47-row parity matrix published.
+- Rust 1.100.1, mpv and Deno installed. Windows native compiler/SDK installation is in progress.
+- Branded Rust workspace being prepared; Windows IPC and YouTube-only cleanup in progress.
 
 ## Next
 
