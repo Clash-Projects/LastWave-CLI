@@ -1,0 +1,123 @@
+name: Package alpha
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Package version (must match Cargo.toml; no leading v)
+        type: string
+        required: true
+        default: 0.1.0-alpha.1
+permissions:
+  contents: read
+concurrency:
+  group: package-alpha-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  package:
+    name: Package / ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+          - os: macos-15-intel
+            target: x86_64-apple-darwin
+          - os: macos-15
+            target: aarch64-apple-darwin
+          - os: windows-2022
+            target: x86_64-pc-windows-msvc
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      CARGO_TERM_COLOR: always
+      RELEASE_VERSION: ${{ inputs.version }}
+      RELEASE_TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Validate version
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os, re, tomllib
+          requested = os.environ['RELEASE_VERSION']
+          assert re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?', requested), 'Invalid version'
+          with open('Cargo.toml', 'rb') as source:
+              actual = tomllib.load(source)['workspace']['package']['version']
+          assert requested == actual, f'Requested {requested}; Cargo.toml declares {actual}'
+          PY
+      - name: Linux build dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libssl-dev cmake
+      - name: Rust stable toolchain
+        shell: bash
+        run: |
+          rustup update stable --no-self-update
+          rustup default stable
+          rustup target add "$RELEASE_TARGET"
+      - name: Build release binary
+        shell: bash
+        run: cargo build -p lastwave --release --locked --target "$RELEASE_TARGET"
+      - name: Smoke check
+        shell: bash
+        run: |
+          suffix=''
+          if [ "$RUNNER_OS" = 'Windows' ]; then suffix='.exe'; fi
+          "target/$RELEASE_TARGET/release/lastwave$suffix" --version
+          "target/$RELEASE_TARGET/release/lastwave$suffix" --help
+      - name: Package Unix
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          mkdir -p stage dist
+          cp "target/$RELEASE_TARGET/release/lastwave" stage/lastwave
+          cp README.md LICENSE NOTICE CHANGELOG.md stage/
+          cp -R docs stage/docs
+          archive="lastwave-ytmusic-$RELEASE_TARGET.tar.gz"
+          tar -czf "dist/$archive" -C stage lastwave README.md LICENSE NOTICE CHANGELOG.md docs
+          if command -v sha256sum >/dev/null 2>&1; then
+            (cd dist && sha256sum "$archive" > "$archive.sha256")
+          else
+            (cd dist && shasum -a 256 "$archive" > "$archive.sha256")
+          fi
+      - name: Package Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path stage,dist -Force | Out-Null
+          Copy-Item "target/$env:RELEASE_TARGET/release/lastwave.exe" stage/lastwave.exe
+          Copy-Item README.md,LICENSE,NOTICE,CHANGELOG.md stage/
+          Copy-Item docs stage/docs -Recurse
+          $taskArchive = "lastwave-ytmusic-$env:RELEASE_TARGET.zip"
+          Compress-Archive -Path stage/* -DestinationPath "dist/$taskArchive"
+          $taskHash = (Get-FileHash "dist/$taskArchive" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$taskHash  $taskArchive" | Set-Content "dist/$taskArchive.sha256" -Encoding utf8NoBOM
+      - name: Upload package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: package-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+  checksums:
+    name: Combined checksums
+    needs: package
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: package-*
+          merge-multiple: true
+          path: dist
+      - name: Generate SHA256SUMS
+        shell: bash
+        run: |
+          cd dist
+          cat ./*.sha256 | LC_ALL=C sort -k2 > SHA256SUMS
+          sha256sum --check SHA256SUMS
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-bundle
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
