@@ -1,0 +1,24 @@
+  ‹   ⌂   ⌕  What do you want to play?
+
+   Home
+
+   Hidden shelves                                             ‹    None    ›
+   Shelves you hid from Home with its menu. Enter shows them all again.
+
+
+   Display
+
+   Cover art                                                              On
+   Turn off to save memory and processor time on slower computers.
+
+   Cover images                                               ‹    Auto    ›
+   How covers reach the terminal. Auto picked Blocks here.
+
+ ▌ Theme                                                      ‹  LastWave  ›
+ ▌ Preview six built-in themes live. Auto follows Omarchy; theme.toml adds y…
+
+  ▄▄▄▄▄▄   Around the World  ✓   ♫  Playlist · Late Ni…   ⤨   ◂◂   ❚❚   ▸▸   ↻
+  ▄▄▄▄▄▄   Daft Punk · Homework                          ≡   ♪ ━━━━━━━━━━  69%
+   ▀▀▀▀    1:21  ━━━━━━━━━━●────────────────────────────────────────────  7:09
+
+  ↑ ↓ choose   ← → change   esc back   ^K commands   ? help        ▣  lastwave
