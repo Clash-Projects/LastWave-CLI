@@ -14,11 +14,13 @@ pub enum MatchDecision {
 pub fn conservative_match(requested: &CatalogTrack, candidates: &[CatalogTrack]) -> MatchDecision {
     let title = normalize(&requested.title);
     let album = normalize(&requested.album);
-    let artists = artist_set(&requested.artists);
+    let Some(artists) = artist_set(&requested.artists) else {
+        return MatchDecision::NoMatch;
+    };
     let Some(duration) = requested.duration_ms.filter(|d| *d > 0) else {
         return MatchDecision::NoMatch;
     };
-    if title.is_empty() || album.is_empty() || artists.is_empty() {
+    if title.is_empty() || album.is_empty() {
         return MatchDecision::NoMatch;
     }
     let matches: Vec<_> = candidates
@@ -27,7 +29,7 @@ pub fn conservative_match(requested: &CatalogTrack, candidates: &[CatalogTrack])
         .filter(|(_, candidate)| {
             normalize(&candidate.title) == title
                 && normalize(&candidate.album) == album
-                && artist_set(&candidate.artists) == artists
+                && artist_set(&candidate.artists).as_ref() == Some(&artists)
                 && candidate.duration_ms.is_some_and(|other| other > 0 && duration.abs_diff(other) <= 2000)
         })
         .map(|(index, _)| index)
@@ -54,8 +56,11 @@ fn normalize(value: &str) -> String {
         .join(" ")
 }
 
-fn artist_set(artists: &[String]) -> BTreeSet<String> {
-    artists.iter().map(|s| normalize(s)).filter(|s| !s.is_empty()).collect()
+fn artist_set(artists: &[String]) -> Option<BTreeSet<String>> {
+    if artists.is_empty() {
+        return None;
+    }
+    artists.iter().map(|s| normalize(s)).map(|s| (!s.is_empty()).then_some(s)).collect()
 }
 
 #[cfg(test)]
@@ -101,5 +106,16 @@ mod tests {
         candidate.artists = requested.artists.clone();
         candidate.album.clear();
         assert_eq!(conservative_match(&requested, &[candidate]), MatchDecision::NoMatch);
+    }
+
+    #[test]
+    fn incomplete_artist_credits_cannot_be_dropped_to_force_a_match() {
+        let complete = track("Song");
+        for unknown in ["", " ", "???"] {
+            let mut incomplete = complete.clone();
+            incomplete.artists.push(unknown.into());
+            assert_eq!(conservative_match(&complete, &[incomplete.clone()]), MatchDecision::NoMatch);
+            assert_eq!(conservative_match(&incomplete, std::slice::from_ref(&complete)), MatchDecision::NoMatch);
+        }
     }
 }
