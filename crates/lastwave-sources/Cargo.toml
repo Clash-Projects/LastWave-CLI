@@ -1,0 +1,21 @@
+[package]
+name = "lastwave-sources"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Owned local, Subsonic and Jellyfin libraries for LastWave"
+
+[dependencies]
+anyhow.workspace = true
+lofty = "0.25"
+md-5 = "0.10"
+rand.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokio.workspace = true
+url.workspace = true
+
