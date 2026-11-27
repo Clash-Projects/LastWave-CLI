@@ -34,18 +34,18 @@ Priorities: **P0** required foundation/core playback; **P1** required product an
 | Exclusive/direct audio output | WASAPI/CoreAudio exclusive or direct ALSA hardware | No verified exclusive/direct-output policy | Extend | P1 | **unverified** — active backend/device and effective format evidence from native hardware for each OS |
 | Bit-perfect processing policy | Disable all sample-altering processing when requested | Software volume/normalization exist without a bit-perfect guard | Extend | P1 | **unverified** — tests reject/invalidate EQ, normalization, resampling, speed/pitch and crossfade; native output proof required |
 | Source/output telemetry | Show actual codec, bit depth, sample rate and bitrate | mpv model observes time/pause/duration, not full audio format | Extend | P1 | **unverified** — real mpv property capture against known fixtures; unknown values stay unknown |
-| Parametric EQ and presets | Desktop equalizer settings with user presets | No YouTube parametric-EQ commands | Port | P1 | **unverified** — filter construction/range/persistence tests, known-tone response and live changes; disabled in bit-perfect mode |
-| Loudness normalization | User-controlled loudness handling | mpv loudnorm command targeting -14 LUFS exists | Extend | P1 | **unverified** — retained filter/restart tests, fixture level measurements and bit-perfect conflict checks |
+| Parametric EQ and presets | Desktop has fixed ten-band EQ/presets; arbitrary frequency/Q bands are a CLI addition | No YouTube parametric-EQ commands | Extend | P1 | **unverified** — filter construction/range/persistence tests, known-tone response and live changes; disabled in bit-perfect mode |
+| Loudness normalization | Desktop uses ReplayGain-style tags/fallback gain, not a loudness scan | mpv loudnorm command targeting -14 LUFS exists | Extend | P1 | **unverified** — retained filter/restart tests, fixture level measurements, explicit policy choice and bit-perfect conflict checks |
 | Gapless | Continuous transitions where source/device permit | Prefetch/next append and weak mpv gapless strategy exist | Extend | P1 | **unverified** — local adjacent-fixture transition measurement and queue-change races; option presence alone insufficient |
 | Crossfade | Configurable overlap between tracks | Existing crossfade belongs to service being removed | Port | P2 | **unverified** — new shared-player design and measured overlap tests; cannot reuse removed service implementation |
 | Playback speed and pitch | User-adjustable speed/pitch controls | Not public YouTube player commands | Port | P2 | **unverified** — parameter bounds, reset, live fixture behavior and bit-perfect conflict tests |
 | Sleep timer | Stop/pause playback after chosen time | No timer command/state | Port | P2 | **unverified** — controllable-clock expiry/cancel/restart tests and real timer playback check |
-| Skip silence | Optional silence removal during playback | Not exposed by current player | Port | P2 | **unverified** — silence/tone fixture timing, processing telemetry and bit-perfect conflict test |
+| Skip silence | Requested CLI option; no standalone implementation found in supplied Desktop source | Not exposed by current player | Extend | P2 | **unverified** — silence/tone fixture timing, processing telemetry and bit-perfect conflict test |
 | Last.fm scrobbling | Listening submission and now-playing updates | No scrobbling implementation | Port | P2 | **unverified** — user's own API key, fake timing/dedup/auth/network tests and explicit own-account validation |
 | Discord presence | Optional listening activity | No presence adapter | Port | P2 | **unverified** — opt-in IPC lifecycle/redaction tests and local Discord check |
 | Local playlists | User-managed portable playlists | Service playlists only; no owned local-playlist store | Port | P2 | **unverified** — CRUD, stable source IDs, atomic persistence and missing-track handling tests |
 | Listening statistics | Local listening history and aggregates | No statistics subsystem | Port | P2 | **unverified** — fake-clock duration/seek/repeat dedup tests and clear/export behavior |
-| Lyrics romanization | Optional readable transliteration | No romanization layer | Port | P2 | **unverified** — script/language fixtures and toggle preserving source lyric timing |
+| Lyrics romanization | Desktop displays supplied transliteration; general offline engine not established | No romanization layer | Extend | P2 | **unverified** — choose a tested engine or defer with reason; script/language fixtures and toggle preserving source lyric timing |
 | Automix | Optional transition planning | No provider-neutral automix | Port | P2 | **unverified** — defer implementation until reliable gapless/crossfade/metadata contracts; later deterministic plans and measured audio transitions |
 | Owned-source offline copies | Explicit downloads of user's entitled sources | Metadata/artwork caching only | Extend | P2 | **unverified** — provider capability/auth checks, interrupted-download integrity and local replay tests |
 | Session and metadata cache | Restore context and provide fast startup | Versioned saved state and bounded-age catalog cache exist | Extend | P1 | **unverified** — corrupt/interrupted writes, account separation, existing-file replacement and restart tests on Windows/Unix |
@@ -65,3 +65,27 @@ Priorities: **P0** required foundation/core playback; **P1** required product an
 Replace a row's evidence entry only after execution, including the exact command, platform/tool versions, pass/failure result and evidence file or CI run. Use **tested with fakes only** for isolated/mock/harness results even when they pass; source/device end-to-end behavior remains unverified until run. A single row may record separate outcomes for tests and native playback.
 
 Optional P2 features may be deferred with a specific technical reason and a follow-up verification plan, but must not be advertised as available. Required P0/P1 work remains open until its gate is met or the final report identifies a concrete blocker. Commit count does not substitute for functionality or evidence.
+
+## Firebird Rust reuse update
+
+The user supplied LastWave's Rust backend after the initial matrix was written.
+[Firebird analysis](analysis/firebird.md) records revision, file references and
+limitations. The table above continues to describe the terminal baseline; these
+additional candidates change the implementation plan, not verification status.
+
+| Feature group | Additional Rust evidence | Updated treatment / gate |
+| --- | --- | --- |
+| Local files and library | `storage/local_music_library.rs:99`, `local_audio_tags.rs:32`, SQLite playlists and tests | Port Rust scanning/tags/storage through source-neutral adapters; fix extension-based codec/bitrate guesses and run real FLAC fixtures |
+| Lossless providers | `LosslessSourceBackend` contract; production uses `NoopLosslessBackend` in `commands/state.rs:234`; no Subsonic/Jellyfin implementation found | Implement owned-source adapters; do not advertise the no-op as a working catalog |
+| PCM / bit-perfect policy | Pure model/negotiator and mockable WASAPI backend | Reuse policy/tests; add observed-source/output checks and native direct/exclusive verification |
+| Device control | Real Windows COM/WASAPI probing code, but production controller is constructed with no-op playback sink; non-Windows exclusive path returns early | Extract Windows backend with explicit live wiring; independently implement CoreAudio/ALSA, prove changes reach real playback |
+| EQ and ReplayGain | Ten fixed EQ bands, filter composition, headphone profiles and ReplayGain math in Rust | Port useful processing rules/tests, extend to arbitrary parametric bands; enforce bit-perfect conflicts |
+| Rate/pitch/sleep | Rust service methods and fake playback infrastructure | Port through canonical player commands and timed tests; no duplicate queue/service owner |
+| Crossfade / AutoMix | Dual-deck engine plus pure mix planners/guards/analysis | Reuse pure policies after reliable local playback; postpone native deck engine until lifetime/transition/soak evidence |
+| Lyrics / playlists / stats / scrobbling / presence | Existing Rust repositories and services | Prefer small Rust extracts to Dart translation; remove Tauri/application-graph coupling, retain privacy and opt-in behavior |
+| Native credentials | Keyring adapter with suppressed persistence errors and Desktop migration | Reuse native storage idea with explicit durable errors; isolate CLI namespace and never import Desktop sessions silently |
+| Firebird build evidence | `cargo test -p firebird-models --locked` failed before model compile because `link.exe` was absent | **unverified** — initialize/install C++ build environment and rerun; fake tests still do not prove real audio |
+
+No Firebird feature is marked verified from inspection. Its test suite contains
+fake deck/controller tests, and its libmpv engine is an alternative in-process
+audio transport rather than a subprocess IPC fix.

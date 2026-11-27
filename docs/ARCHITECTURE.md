@@ -10,6 +10,8 @@ Reuse the terminal reference's catalog parsers, queue behavior, player actor, as
 
 Source inspection and limitations are documented in [terminal analysis](analysis/base.md) and [desktop analysis](analysis/lastwave.md). File pointers in those documents refer to inspected references, not necessarily implemented LastWave files.
 
+The supplied [Firebird Rust backend](analysis/firebird.md), inspected at `a5c8cf413869c8647c1cdf745c09ff6746cc396c`, adds already-written Rust models, local metadata/scanning, audio policies, DSP, transition planners, scrobbling and integrations. Prefer extracting tested Rust slices over translating equivalent Dart. Keep Tauri, desktop windows/tray, implicit Desktop credential migration and its application-wide state graph out of the CLI. Firebird's application currently injects an unconfigured lossless backend and a no-op output-controller sink; its source presence does not establish working lossless or exclusive output.
+
 ## Crate responsibilities
 
 | Component | Retained responsibility | Planned extension |
@@ -23,6 +25,8 @@ Source inspection and limitations are documented in [terminal analysis](analysis
 | Shared audio engine | Initially the retained mpv actor inside the YouTube service | Extract into `lastwave-audio` when owned sources are integrated; transport, playback, processing and telemetry stay provider-neutral |
 
 Do not create parallel player implementations for every provider. Extract working mpv code with its tests once the baseline and renamed YouTube path are green. Domain types belong in core; the TUI must not depend on the details of HTTP endpoints or OS handles.
+
+Firebird's native engine uses deferred-loaded in-process libmpv and has its own queue, dual-deck coordinator and FFI worker lifetime. Retain the terminal subprocess actor as the initial canonical playback engine; reuse Firebird's pure PCM/processing/matching/transition policies behind that boundary. An optional libmpv transport may be evaluated later through the same contract after native teardown/fixture/soak validation. Its Rust implementation does not replace Windows named-pipe process supervision by itself. Avoid two independent queue owners.
 
 ```mermaid
 flowchart TD
@@ -76,6 +80,8 @@ Bit-perfect mode is an explicit processing policy plus verified output condition
 - Display **bit-perfect** only when the source is suitable, the reported source/output formats match, the direct/exclusive output requirements are established and processing is inactive. Equality of sample rates alone is insufficient. Where the platform or mpv cannot establish a condition, display the requested mode with verification unavailable.
 
 Switching to a shared device, enabling a processing option, encountering unsupported source parameters or losing telemetry invalidates the verification state immediately. A device picker exposes stable device IDs with readable names and recovers from device removal. Tests exercise the policy using generated 16-bit/44.1 kHz, 24-bit/96 kHz and 24-bit/192 kHz FLAC files. Physical output verification remains platform/device dependent and must be reported separately from decoded-file tests.
+
+Extract Firebird's portable format negotiator and blocking-reason tests as a starting policy, then correct the distinction between requested and observed formats. Its current Windows configuration path writes requested format into a snapshot before reading output properties, and its non-Windows exclusive configuration returns early. The CLI must independently implement and verify CoreAudio/ALSA output and real production wiring; mock-injected controller tests do not prove that the live controller drives playback. Source-extension and quality-tier guesses remain unavailable telemetry, never verified format data.
 
 ## Platforms and process lifetime
 
