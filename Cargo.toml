@@ -1,0 +1,84 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+# The forks are workspaces of their own, so their tests run from inside vendor/.
+exclude = ["vendor"]
+
+[workspace.package]
+version = "0.1.0-alpha.1"
+edition = "2024"
+rust-version = "1.90"
+license = "MIT"
+repository = "https://github.com/Pyrexus/LastWave-CLI"
+
+[workspace.dependencies]
+lastwave-core = { path = "crates/lastwave-core" }
+lastwave-ytmusic = { path = "crates/lastwave-ytmusic" }
+# Its services are features; the binary picks them.
+lastwave-tui = { path = "crates/lastwave-tui", default-features = false }
+lastwave-os = { path = "crates/lastwave-os" }
+
+
+anyhow = "1"
+base64 = "0.23"
+block2 = "0.6"
+clap = { version = "4.6", features = ["derive"] }
+crossterm = { version = "0.29", features = ["event-stream"] }
+dispatch2 = "0.3"
+etcetera = "0.11"
+flate2 = "1"
+futures = "0.3"
+# Sixel images; ratatui-image encodes with it too.
+icy_sixel = "0.5"
+# Covers come as JPEG, some as WebP; PNG is for F12 snapshots. The default formats would
+# also link an AV1 encoder, EXR and TIFF, which lastwave never decodes.
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+libc = "0.2"
+nucleo-matcher = "0.3"
+# macOS frameworks; each crate turns on the parts it uses.
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std"] }
+objc2-core-audio = { version = "0.3", default-features = false, features = ["std"] }
+objc2-core-foundation = { version = "0.3", default-features = false, features = ["std"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std"] }
+objc2-io-kit = { version = "0.3", default-features = false, features = ["std"] }
+objc2-media-player = { version = "0.3", default-features = false, features = ["std"] }
+open = "5"
+rand = "0.10"
+ratatui = "0.30"
+ratatui-image = { version = "11.1", default-features = false, features = ["crossterm"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs"] }
+reqwest = { version = "0.13", features = ["json", "form", "query"] }
+security-framework = "3.7"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# SAPISIDHASH, the signature YouTube Music wants with cookie sign-ins.
+sha1 = "0.10"
+sha2 = "0.10"
+# Dev snapshots: skrifa reads the fonts, zeno draws the glyphs.
+skrifa = { version = "0.49", default-features = false, features = ["std"] }
+# Release archives only; the default features would also restore extended attributes.
+tar = { version = "0.4", default-features = false }
+tokio = { version = "1", features = ["full"] }
+toml = "1"
+toml_edit = "0.25"
+tracing = "0.1"
+tracing-subscriber = "0.3"
+unicode-width = "0.2"
+url = "2"
+zeno = "0.3"
+# D-Bus on Linux in pure Rust, driven by tokio rather than a runtime of its own.
+# unixexec: zbus 5 always had it, for session buses reached through a command.
+zbus = { version = "6", default-features = false, features = ["proxy", "service", "tokio", "unixexec"] }
+
+[patch.crates-io]
+ratatui-image = { path = "vendor/ratatui-image" }
+
+# Thin LTO with one codegen unit gives a smaller binary whose hot code sits on fewer pages.
+# Fat LTO would add minutes to `cargo install` (TLS and image dependencies) for little more. Panics
+# keep unwinding, so one in a background task (say, decoding a broken cover) fails only that
+# task instead of the whole app.
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
