@@ -167,7 +167,10 @@ async fn run() -> Result<()> {
         Some(Command::Login { service, force, .. }) => login(&paths, service.as_deref(), force).await,
         #[cfg(feature = "ytmusic")]
         Some(Command::Logout { .. }) => ytmusic::logout(&paths),
-        Some(Command::Doctor { offline }) => doctor::run(&paths, &services(&paths, None)?, offline).await,
+        Some(Command::Doctor { offline }) => {
+            let enabled = Config::load(&paths)?.enabled_services(SERVICES);
+            doctor::run(&paths, &enabled, offline).await
+        }
         Some(Command::Update) => update::run().await,
         Some(Command::Play { uri, shuffle }) => play(&paths, &uri, shuffle).await,
         Some(Command::Demo) => update::restart_if_asked(lastwave_tui::demo(&paths).await?),
