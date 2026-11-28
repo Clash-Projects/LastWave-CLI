@@ -4,10 +4,12 @@ Updated 2026-11-28 (Asia/Kolkata).
 
 ## Current phase
 
-Preparing the first public release, `1.0.0`. Source CI and all six native packaging
-targets passed for the alpha candidate at `568c3fa`. The final version requires its own
-CI/build results and bundle review; those alpha binaries are not being relabeled as
-`1.0.0`.
+The first public release, `1.0.0`, has completed source CI, six-platform native builds
+and local bundle verification. Release binaries were built from `c8644da`; the release
+tag adds only the final verification records in this file and the release notes.
+Archive documentation was refreshed with those records while preserving every
+executable byte and Unix executable permission. Publication and downloadable assets
+are recorded on the [v1.0.0 release](https://github.com/Pyrexus/LastWave-CLI/releases/tag/v1.0.0).
 
 ## Implemented
 
@@ -22,6 +24,13 @@ CI/build results and bundle review; those alpha binaries are not being relabeled
 
 ## Evidence already obtained
 
+- Final `1.0.0` source CI passed on Windows x64, Linux x64 and macOS ARM64: formatting, strict Clippy, workspace tests, demo-only configuration and optimized release builds. [CI run 46103677424](https://github.com/Pyrexus/LastWave-CLI/actions/runs/46103677424).
+- All six `1.0.0` native package jobs and the combined checksum job passed. Each target ran `--version` and `--help` on its matching architecture. [Package run 46103678474](https://github.com/Pyrexus/LastWave-CLI/actions/runs/46103678474).
+- Local review verified all six archives and seven checksum files, exact bundled documentation, PE/ELF/Mach-O CPU architecture and Unix executable bits. Windows x64 returned `lastwave 1.0.0 (ytmusic)`, displayed CLI help and returned the documented manual-update guidance. Refreshed archive docs retain the tested binary bytes; the final SHA-256 manifest and all sidecars were regenerated and verified.
+- Local `cargo fmt --all --check` and locked workspace metadata passed. `cargo test -p lastwave-core --locked` passed 20 tests; one login-keychain test was ignored by its existing platform gate.
+
+### Earlier implementation validation
+
 - Cross-platform CI passed for `568c3fa`: formatting, strict Clippy, workspace tests, demo-only configuration and release builds succeeded on Windows x64, Linux x64 and macOS ARM64. The Windows UI snapshot test passed on rerun. [CI run](https://github.com/Pyrexus/LastWave-CLI/actions/runs/46098994388).
 - All six native package jobs passed for `568c3fa`, including ARM64 Windows and Linux, and the combined checksum job passed. Each target ran `--version` and `--help` on its matching runner. The final bundle's local download/contents review was not completed in that session. [Six-target package run](https://github.com/Pyrexus/LastWave-CLI/actions/runs/46101319277).
 - The earlier four-target bundle passed local checksum and archive-content validation plus Windows `--version`/`--help` checks. [Earlier package run](https://github.com/Pyrexus/LastWave-CLI/actions/runs/46096977995).
@@ -31,14 +40,14 @@ CI/build results and bundle review; those alpha binaries are not being relabeled
 - Generated FLAC decoder tests cover 16-bit/44.1 kHz, 24-bit/96 kHz and 24-bit/192 kHz through real mpv with null output.
 - Compact 80x24 and wide 120x36 text snapshots of seven main views were inspected. Harness results are tested with fakes only.
 
-## Final 1.0.0 release gates
+## Final 1.0.0 release review
 
-- Set the workspace/lockfile version to `1.0.0` and finish the README and release notes.
-- Run source CI and build all six packages from the final source commit.
-- Verify the six archives, their individual sidecars and `SHA256SUMS`; inspect bundled
-  files and smoke-check the matching local binary.
-- Publish the regular `v1.0.0` release with notes and all thirteen assets, then verify
-  the public release metadata and checksum manifest.
+- Workspace metadata and all seven lockfile package versions are `1.0.0`.
+- README, prerequisites, commands, keybindings and release notes are complete.
+- Three-platform source CI and six-platform package builds passed at `c8644da`.
+- Archive contents, binary architecture, permissions and SHA-256 files passed local review.
+- The regular release contains six archives, six individual sidecars and `SHA256SUMS`.
+  See the release page for the final publication record and checksum manifest.
 
 ## Release limits
 
