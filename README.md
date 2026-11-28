@@ -25,6 +25,10 @@
 
 ---
 
+<p align="center">
+  <img src="docs/assets/lastwave-home.png" width="100%" alt="LastWave CLI home screen with library, recommendations, artwork and playback controls">
+</p>
+
 ## Made for the way you listen
 
 | | What you can do |
