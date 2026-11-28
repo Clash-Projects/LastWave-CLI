@@ -38,12 +38,14 @@ Download the archive matching your OS and CPU from
 
 | Platform | Archive |
 | --- | --- |
-| Linux x64 | `lastwave-ytmusic-x86_64-unknown-linux-gnu.tar.gz` |
+| Linux x86_64 | `lastwave-ytmusic-x86_64-unknown-linux-gnu.tar.gz` |
+| Linux ARM64 | `lastwave-ytmusic-aarch64-unknown-linux-gnu.tar.gz` |
 | macOS Intel | `lastwave-ytmusic-x86_64-apple-darwin.tar.gz` |
-| macOS Apple Silicon | `lastwave-ytmusic-aarch64-apple-darwin.tar.gz` |
-| Windows x64 | `lastwave-ytmusic-x86_64-pc-windows-msvc.zip` |
+| macOS Apple silicon | `lastwave-ytmusic-aarch64-apple-darwin.tar.gz` |
+| Windows x86_64 | `lastwave-ytmusic-x86_64-pc-windows-msvc.zip` |
+| Windows ARM64 | `lastwave-ytmusic-aarch64-pc-windows-msvc.zip` |
 
-Compare the archive's SHA-256 hash with `SHA256SUMS` before extracting. On Linux use
+Compare the archive's SHA-256 hash with its `.sha256` file or `SHA256SUMS` before extracting. On Linux use
 `sha256sum`, on macOS `shasum -a 256`, or in PowerShell:
 
 ```powershell

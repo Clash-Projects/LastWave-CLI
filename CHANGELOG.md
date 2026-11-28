@@ -12,8 +12,10 @@ First public alpha of LastWave CLI.
   accents, text-icon and block-artwork fallbacks.
 - Per-user DPAPI-protected Windows sign-ins, plaintext migration, and isolated browser
   cookie-export files. macOS Keychain remains available.
-- Read-only dependency/service diagnostics, source install scripts, and native CI plus
-  manual release packaging for Windows, Linux and both macOS CPU architectures.
+- Read-only dependency/service diagnostics, source install scripts, and manual release
+  packaging for x86_64 and ARM64 on Windows and Linux, plus Intel and Apple silicon macOS.
+- Each target is built and smoke-checked on a matching GitHub-hosted runner; hardware
+  playback is not implied.
 
 Alpha validation and feature limits are recorded in [docs/PROGRESS.md](docs/PROGRESS.md)
 and [docs/PARITY.md](docs/PARITY.md). Availability in source is not a claim of native

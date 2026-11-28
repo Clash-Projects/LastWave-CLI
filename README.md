@@ -48,6 +48,18 @@ The TUI opens signed out. `/` searches, `Space` controls playback, `?` opens hel
 
 [Installation and release archives](docs/INSTALL.md) · [Configuration](docs/CONFIGURATION.md) · [Themes](docs/THEMES.md) · [Owned sources](docs/OWNED_SOURCES.md) · [Audio controls](docs/AUDIO.md)
 
+## Release downloads
+
+Each release provides 64-bit packages for these CPU architectures:
+
+| Platform | Intel/AMD x86_64 | ARM64 |
+| --- | --- | --- |
+| Windows | `x86_64-pc-windows-msvc` | `aarch64-pc-windows-msvc` |
+| macOS | `x86_64-apple-darwin` (Intel) | `aarch64-apple-darwin` (Apple silicon) |
+| Linux | `x86_64-unknown-linux-gnu` | `aarch64-unknown-linux-gnu` |
+
+Download the archive matching your CPU and operating system from [Releases](https://github.com/Pyrexus/LastWave-CLI/releases). Every archive has an individual SHA-256 file; `SHA256SUMS` covers the archives together. These packages do not claim support for 32-bit or other CPU architectures.
+
 Owned libraries currently use `lastwave source` and `lastwave audio` commands; integration into the music browser is deferred. Scrobbling, Discord presence, crossfade, listening statistics, offline downloads and automix are also deferred; the [parity matrix](docs/PARITY.md) records each status.
 
 ## Development

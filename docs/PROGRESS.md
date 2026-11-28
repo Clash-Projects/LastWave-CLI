@@ -4,7 +4,9 @@ Updated 2026-11-28 (Asia/Kolkata).
 
 ## Current phase
 
-First alpha integration and release verification. The local implementation has been imported in focused commits; the final gates below remain in progress until their results are recorded.
+Alpha 0.1.0-alpha.1 release validation. The three-platform source CI and the original
+four-target bundle passed; the release workflow has now been expanded to add ARM64 Linux
+and Windows packages, which are pending final build and checksum validation.
 
 ## Implemented
 
@@ -14,23 +16,23 @@ First alpha integration and release verification. The local implementation has b
 - Local metadata scanning, conservative recording matching, Subsonic and Jellyfin adapters; owned sources currently use CLI commands.
 - Owned-file processing controls, source/output telemetry and guarded direct/exclusive output requests.
 - Windows DPAPI sign-in storage, macOS Keychain support and protected Unix files. Signed-in stream resolution uses disposable cookie snapshots.
-- Read-only offline/online doctor checks, source installers and four-target release packaging.
+- Read-only offline/online doctor checks and source installers. Release packages cover
+  x86_64 and ARM64 Linux and Windows plus Intel and Apple silicon macOS.
 
 ## Evidence already obtained
 
-- Windows Rust 1.100.1: the preceding workspace run passed 294 tests, with 8 explicitly ignored online/keychain tests. New regression tests are being rerun for the alpha tree.
-- `cargo check --workspace --all-targets` passed after versioning to `0.1.0-alpha.1`.
+- Cross-platform CI passed on the release candidate: formatting, strict Clippy, workspace tests, demo-only configuration and release builds succeeded on Windows x64, Linux x64 and macOS ARM64. [CI run](https://github.com/Pyrexus/LastWave-CLI/actions/runs/46077931315).
+- The original four-target package run passed; the refreshed four-target bundle for the release candidate passed checksum validation and local Windows `--version`/`--help` checks. [Package run](https://github.com/Pyrexus/LastWave-CLI/actions/runs/46096977995).
+- `cargo check --workspace --all-targets` and the local Windows workspace tests passed after versioning to `0.1.0-alpha.1`.
 - All five opt-in signed-out live YouTube Music tests passed: home/suggestions, search, albums, artists, radio and lyrics. Command: `cargo test -p lastwave-ytmusic --test live --locked -- --ignored --test-threads=1`.
 - Source tests passed 14 cases, including real local metadata and loopback HTTP servers. Configured real music servers remain unverified.
 - Generated FLAC decoder tests cover 16-bit/44.1 kHz, 24-bit/96 kHz and 24-bit/192 kHz through real mpv with null output.
 - Compact 80x24 and wide 120x36 text snapshots of seven main views were inspected. Harness results are tested with fakes only.
 
-## Gates in progress
+## Release gates in progress
 
-- Final formatting, strict workspace Clippy, complete workspace tests, demo-only configuration and Windows release build.
-- Dependency advisory audit and Linux/macOS native CI.
-- One-hour real mpv FLAC decoder/IPC soak with null output, process CPU/memory sampling and orphan-process checks. Null output does not verify audio hardware.
-- Checksummed release archives and first prerelease publication.
+- The expanded ARM64 Linux and Windows jobs must pass their native build and CLI smoke checks.
+- Verify the six archives and checksums, then publish the prerelease.
 
 ## Alpha limits
 

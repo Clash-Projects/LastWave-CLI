@@ -1,6 +1,6 @@
 # Feature parity and verification
 
-Initial inventory: 2026-11-28. This is an implementation plan based on source inspection, not a shipped-feature list. The new repository is in baseline/setup. Every product row is **unverified** until an actual command and result replaces its evidence entry. Existing code and existing tests are not evidence that either has run successfully in LastWave.
+Initial inventory: 2026-11-28. This is an implementation plan based on source inspection, not a shipped-feature list. The first alpha is in release verification; consult [PROGRESS.md](PROGRESS.md) for build, test, and packaging evidence. A row marked **unverified** means its stated product behavior still lacks the named end-to-end proof; compilation and fixture tests do not establish live service, device, or hardware behavior.
 
 Priorities: **P0** required foundation/core playback; **P1** required product and audio-quality work; **P2** later desktop enhancements. Treatment: **reuse** retained behavior with regression proof; **extend** add behavior to an existing boundary; **port** bring desktop behavior into the terminal model; **drop** intentionally exclude an unrelated service or unsafe assumption. Desktop implementation details are in [desktop analysis](analysis/lastwave.md); terminal inspection is in [base analysis](analysis/base.md). Target design is in [architecture](ARCHITECTURE.md).
 
