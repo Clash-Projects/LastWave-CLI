@@ -5,10 +5,10 @@ members = ["crates/*"]
 exclude = ["vendor"]
 
 [workspace.package]
-version = "0.1.0-alpha.1"
+version = "1.0.0"
 edition = "2024"
 rust-version = "1.90"
-license = "MIT"
+license = "GPL-3.0-only"
 repository = "https://github.com/Pyrexus/LastWave-CLI"
 
 [workspace.dependencies]

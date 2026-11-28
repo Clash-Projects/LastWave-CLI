@@ -23,7 +23,7 @@ Use the exact device ID reported by `audio devices`:
 lastwave audio play "album/track.flac" --device "YOUR_DEVICE_ID" --bit-perfect
 ```
 
-Direct mode requires a supported WASAPI, CoreAudio or ALSA hardware device. It rejects software volume changes, EQ, normalization, silence removal and speed changes. An exclusive-output request is not proof of bit-perfect playback. Inspect the actual backend and source/output telemetry; unknown format fields stay unknown. Native hardware bit-perfect output is unverified in this alpha.
+Direct mode requires a supported WASAPI, CoreAudio or ALSA hardware device. It rejects software volume changes, EQ, normalization, silence removal and speed changes. An exclusive-output request is not proof of bit-perfect playback. Inspect the actual backend and source/output telemetry; unknown format fields stay unknown. Native hardware bit-perfect output remains unverified in v1.0.0.
 
 mpv's sample format describes PCM storage width. A 24-bit FLAC can decode into 32-bit integer storage; the telemetry does not reinterpret that as a 32-bit recording. The file parser's bit depth and mpv's decoded/output sample formats describe different stages.
 

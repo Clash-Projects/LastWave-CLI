@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="420" viewBox="0 0 1280 420" role="img" aria-labelledby="title desc">
+  <title id="title">LastWave CLI — Your music. One terminal.</title>
+  <desc id="desc">LastWave wordmark beside a sea-glass sound wave on a dark navy background. YouTube Music, local files, Subsonic and Jellyfin. Windows, macOS and Linux.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#0c1b28"/>
+      <stop offset="1" stop-color="#070c13"/>
+    </linearGradient>
+    <linearGradient id="wave">
+      <stop stop-color="#76e4cf"/>
+      <stop offset="1" stop-color="#63a8eb"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#5fa7be" stroke-opacity=".06"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="420" rx="24" fill="url(#bg)"/>
+  <rect width="1280" height="420" rx="24" fill="url(#grid)"/>
+  <rect x="1" y="1" width="1278" height="418" rx="23" fill="none" stroke="#254050"/>
+  <circle cx="1086" cy="182" r="136" fill="none" stroke="#78dccc" stroke-opacity=".07"/>
+  <circle cx="1086" cy="182" r="108" fill="none" stroke="#78dccc" stroke-opacity=".1"/>
+  <circle cx="1086" cy="182" r="80" fill="#102633" fill-opacity=".65"/>
+  <path d="M928 182h40l17-28 21 65 24-115 25 153 26-104 21 47 19-18h89" fill="none" stroke="url(#wave)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <g font-family="'Segoe UI', Inter, Helvetica, Arial, sans-serif">
+    <rect x="64" y="48" width="146" height="29" rx="14.5" fill="#132d37" stroke="#27545a"/>
+    <circle cx="81" cy="62.5" r="3.5" fill="#7be2cd"/>
+    <text x="96" y="67" fill="#9bebda" font-size="12" font-weight="600" letter-spacing="1.5">CLI / V1.0.0</text>
+    <text x="60" y="181" fill="#f0f5f8" font-size="88" font-weight="700" letter-spacing="-4">LastWave<tspan fill="#7be2cd">.</tspan></text>
+    <text x="64" y="234" fill="#d7e3eb" font-size="29" font-weight="400" letter-spacing=".1">Your music. One terminal.</text>
+    <text x="64" y="279" fill="#829ba9" font-size="16">YouTube Music · Local files · Subsonic · Jellyfin</text>
+    <path d="M64 327h1152" stroke="#243944"/>
+    <text x="64" y="371" fill="#91aab7" font-size="12" font-weight="600" letter-spacing="2.2">WINDOWS · MACOS · LINUX</text>
+    <text x="1216" y="371" fill="#74cabb" font-size="12" font-weight="600" letter-spacing="2" text-anchor="end">PRESS PLAY. STAY IN FLOW.</text>
+  </g>
+</svg>

@@ -29,6 +29,6 @@ overlay or return. The bottom hint row shows actions for the current view. Mouse
 wheel scrolling and player seek/volume dragging are supported in terminals that report
 mouse events. Library changes require sign-in and a service that supports that action.
 
-`U` opens the update command, which explains manual updating in this alpha. Unsupported
+`U` opens the update command, which explains manual updating in v1.0.0. Unsupported
 commands are hidden from the palette. `S` switches services only when several are active;
-the normal alpha build contains YouTube Music.
+the standard release build contains YouTube Music.

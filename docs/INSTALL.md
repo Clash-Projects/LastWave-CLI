@@ -1,7 +1,12 @@
 # Install LastWave CLI
 
-The first release is an alpha. Use a truecolor terminal; 80×24 is the minimum practical
-size. Text icons and block artwork work without a Nerd Font or image protocol.
+Use a truecolor terminal; 80×24 is the minimum practical size. Text icons and block
+artwork work without a Nerd Font or image protocol.
+
+**No npm or Node.js installation is required.** LastWave is a native Rust application.
+Release archives do not require Rust or a compiler; source builds do. For YouTube Music
+playback, install `mpv`, `yt-dlp` and Deno separately and put them on PATH. Owned-file
+playback requires `mpv`; the account-free `lastwave demo` needs none of these tools.
 
 ## From source
 
@@ -53,7 +58,7 @@ Get-FileHash .\lastwave-ytmusic-x86_64-pc-windows-msvc.zip -Algorithm SHA256
 ```
 
 Extract it and put `lastwave` or `lastwave.exe` in a directory on PATH. The binary does
-not bundle the external playback tools. Automatic self-updates are disabled in this alpha;
+not bundle the external playback tools. Automatic self-updates are disabled in v1.0.0;
 replace the binary manually or rerun the source installer.
 
 ## Playback tools and first run
@@ -64,6 +69,7 @@ manager or each project's installer. Make all three available on PATH.
 ```sh
 lastwave --version
 lastwave demo
+lastwave doctor --offline
 lastwave doctor
 lastwave
 ```
@@ -73,6 +79,7 @@ works signed out; use `lastwave login ytmusic` for library access. Chromium brow
 on Windows can require closing the browser. `lastwave logout ytmusic` removes the saved
 sign-in. [Security](SECURITY.md) describes credential storage.
 
-Run `lastwave --help` for commands. `doctor` performs online probes, so a missing network
+Run `lastwave --help` for commands. `doctor --offline` checks local prerequisites without
+online probes. The full `doctor` performs online probes, so a missing network
 can produce a nonzero result even when the program is installed correctly. Consult
 [PROGRESS.md](PROGRESS.md) for the platform checks actually performed for this build.

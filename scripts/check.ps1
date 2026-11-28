@@ -12,7 +12,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Formatting failed.' }
     cargo clippy --workspace --all-targets --locked -- -D warnings
     if ($LASTEXITCODE -ne 0) { throw 'Clippy failed.' }
-    cargo test --workspace --locked
+    cargo test --workspace --locked -- --test-threads=1
     if ($LASTEXITCODE -ne 0) { throw 'Tests failed.' }
     if ($Release) {
         cargo build --release --locked

@@ -1,4 +1,4 @@
-name: Package alpha
+name: Package release
 on:
   workflow_dispatch:
     inputs:
@@ -6,11 +6,11 @@ on:
         description: Package version (must match Cargo.toml; no leading v)
         type: string
         required: true
-        default: 0.1.0-alpha.1
+        default: 1.0.0
 permissions:
   contents: read
 concurrency:
-  group: package-alpha-${{ github.ref }}
+  group: package-release-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   package:
@@ -75,10 +75,10 @@ jobs:
         run: |
           mkdir -p stage dist
           cp "target/$RELEASE_TARGET/release/lastwave" stage/lastwave
-          cp README.md LICENSE NOTICE CHANGELOG.md stage/
+          cp README.md LICENSE THIRD_PARTY_LICENSES.md NOTICE CHANGELOG.md stage/
           cp -R docs stage/docs
           archive="lastwave-ytmusic-$RELEASE_TARGET.tar.gz"
-          tar -czf "dist/$archive" -C stage lastwave README.md LICENSE NOTICE CHANGELOG.md docs
+          tar -czf "dist/$archive" -C stage lastwave README.md LICENSE THIRD_PARTY_LICENSES.md NOTICE CHANGELOG.md docs
           if command -v sha256sum >/dev/null 2>&1; then
             (cd dist && sha256sum "$archive" > "$archive.sha256")
           else
@@ -90,7 +90,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Path stage,dist -Force | Out-Null
           Copy-Item "target/$env:RELEASE_TARGET/release/lastwave.exe" stage/lastwave.exe
-          Copy-Item README.md,LICENSE,NOTICE,CHANGELOG.md stage/
+          Copy-Item README.md,LICENSE,THIRD_PARTY_LICENSES.md,NOTICE,CHANGELOG.md stage/
           Copy-Item docs stage/docs -Recurse
           $taskArchive = "lastwave-ytmusic-$env:RELEASE_TARGET.zip"
           Compress-Archive -Path stage/* -DestinationPath "dist/$taskArchive"

@@ -23,7 +23,7 @@ const CHECK_INTERVAL: Duration = Duration::from_secs(6 * 60 * 60);
 /// Bounds the whole download, which the usual request timeout would cut short.
 const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(5 * 60);
 /// What to run where lastwave can't replace itself.
-pub const INSTALLER: &str = "See https://github.com/Pyrexus/LastWave-CLI#development";
+pub const INSTALLER: &str = "Download and replace the binary from https://github.com/Pyrexus/LastWave-CLI/releases/latest or rerun the source installer.";
 /// Enabled only after project-owned release artifacts and replacement checks are verified.
 pub const ENABLED: bool = false;
 
@@ -151,7 +151,7 @@ fn seconds_since_epoch() -> u64 {
 /// The latest release, asked of GitHub.
 pub async fn latest() -> Result<Release> {
     if !ENABLED {
-        bail!("Automatic updates are disabled during development. {INSTALLER}");
+        bail!("Automatic updates are disabled in this release. {INSTALLER}");
     }
     #[derive(Deserialize)]
     struct Latest {
@@ -202,7 +202,7 @@ fn archive_name(variant: &str, target: &str) -> String {
 /// is.
 pub async fn install(release: &Release, variant: &str, mut progress: impl FnMut(u64, Option<u64>)) -> Result<PathBuf> {
     if !ENABLED {
-        bail!("Automatic updates are disabled during development. {INSTALLER}");
+        bail!("Automatic updates are disabled in this release. {INSTALLER}");
     }
     if let Some(manager) = PackageManager::of_running() {
         bail!("A package manager installed lastwave, so it doesn't replace itself. {}", manager.how_to_update(variant))

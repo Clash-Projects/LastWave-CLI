@@ -6,7 +6,7 @@ Dependency licenses remain the property of their respective authors.
 
 Terminal application base portions:
 Copyright (c) 2026 parda21
-Distributed under the MIT license reproduced in LICENSE.
+Distributed under the MIT license reproduced in THIRD_PARTY_LICENSES.md.
 Reference revision: 4b86401369e1d9a1c23b7c5f72e3e8b35b3fd3ea.
 
 The vendored ratatui-image package retains its own MIT license in vendor/ratatui-image/LICENSE.

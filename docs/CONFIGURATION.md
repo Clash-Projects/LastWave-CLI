@@ -30,7 +30,7 @@ services = ["ytmusic"]
 | `notifications` | Boolean; defaults to `true` |
 | `credentials` | `keychain` or `files`; Windows defaults to DPAPI protection |
 | `hidden_shelves` | Array of Home shelf titles to hide |
-| `services` | Array of compiled service keys; the normal alpha build uses `ytmusic` |
+| `services` | Array of compiled service keys; the standard release build uses `ytmusic` |
 
 The Settings screen previews and saves display changes live. Edit other config values
 before startup. A separate `theme.toml` reloads while the app runs; see [THEMES.md](THEMES.md).
@@ -39,4 +39,5 @@ before startup. A separate `theme.toml` reloads while the app runs; see [THEMES.
 sign-ins in user-only files. Read [SECURITY.md](SECURITY.md) before copying a config/data
 directory between machines. `LASTWAVE_LOG` sets log filtering for diagnostics; redact
 private paths and account information before sharing logs. Update checks and self-install
-are disabled in this alpha even if `update_check = true` is present.
+are disabled in v1.0.0 even if `update_check = true` is present. Replace the release
+binary manually or rerun the source installer to update.
