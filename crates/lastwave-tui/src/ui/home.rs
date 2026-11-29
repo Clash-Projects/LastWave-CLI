@@ -17,14 +17,14 @@ use crate::{
 };
 
 /// Card cover in cells; cells are about twice as tall as wide, so this is roughly square.
-const COVER: Size = Size { width: 14, height: 7 };
+const COVER: Size = Size { width: 16, height: 8 };
 const CARD_GAP: u16 = 3;
 /// Title, gap, cover, two text lines and spacing below.
-pub(super) const SHELF_ROWS: u16 = 1 + 1 + 7 + 2 + 2;
+pub(super) const SHELF_ROWS: u16 = 1 + 1 + COVER.height + 2 + 2;
 const TILE_COVER: Size = Size { width: 6, height: 3 };
 const TILE_GAP: u16 = 2;
 /// A song's cover in a shelf of songs, as in the sidebar.
-const SONG_COVER: Size = Size { width: 4, height: 2 };
+const SONG_COVER: Size = Size { width: 6, height: 3 };
 /// Narrowest column of songs, and the room between columns.
 const SONG_WIDTH: u16 = 30;
 const SONG_GAP: u16 = 3;

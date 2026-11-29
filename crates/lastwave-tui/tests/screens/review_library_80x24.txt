@@ -5,20 +5,20 @@
    All  Playlists  Albums  Artists
 
 
-   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄       ▀ ▀    ▀ ▀  ▀       ▀ ▀    ▀ ▀  ▀       ▀ ▀    ▀ ▀  ▀ ┃
-   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄       ▀  ▀ ▀▄▀  ▀ ▀       ▀  ▀ ▀▄▀  ▀ ▀       ▀  ▀ ▀▄▀  ▀ ▀ │
-   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄        ▀ ▀  ▄▄▄ ▀ ▀        ▀ ▀  ▄▄▄ ▀ ▀        ▀ ▀  ▄▄▄ ▀ ▀ │
-   ▄▄▄▄▀▀▀▀▀▀▄▄▄▄        ▀ ▄▄▄▄▀▀ ▀          ▀ ▄▄▄▄▀▀ ▀          ▀ ▄▄▄▄▀▀ ▀   │
-   ▄▄▄▄▄▀▀▀▀▄▄▄▄▄      ▀ ▀ ▀▀▄▀▀▀  ▀       ▀ ▀ ▀▀▄▀▀▀  ▀       ▀ ▀ ▀▀▄▀▀▀  ▀  │
-   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄      ▀  ▀ ▀▀▀  ▀ ▀       ▀  ▀ ▀▀▀  ▀ ▀       ▀  ▀ ▀▀▀  ▀ ▀  │
-   ▄▄▄▄▄▄▄▄▄▄▄▄▄▄       ▀ ▀ ▀  ▀ ▀ ▀        ▀ ▀ ▀  ▀ ▀ ▀        ▀ ▀ ▀  ▀ ▀ ▀  │
-   Liked Songs         Late Nigh… ⡄⡇⡆      Morning Run         Deep Focus     │
-   Playlist · 20…      Playlist · Sam      Playlist · Sam      Playlist · Sam │
-                                                                              │
-                                                                              │
+   Liked Songs                            Playlist · 20 songs                 ┃
+   Late Night Coding                ⡄⡇⡆   Playlist · Sam                      ┃
+   Morning Run                            Playlist · Sam                      ┃
+   Deep Focus                             Playlist · Sam                      │
+   Sunday Morning                         Playlist · Sam                      │
+   Synthwave Drive                        Playlist · Sam                      │
+   Golden Era                             Playlist · Sam                      │
+   Jazz in the Background                 Playlist · Sam                      │
+   Random Access Memories                 Album · Daft Punk                   │
+   Discovery                              Album · Daft Punk                   │
+   Homework                               Album · Daft Punk                   │
 
   ▄▄▄▄▄▄   Around the World  ✓   ♫  Playlist · Late Ni…   ⤨   ◂◂   ❚❚   ▸▸   ↻
   ▄▄▄▄▄▄   Daft Punk · Homework                          ≡   ♪ ━━━━━━━━━━  69%
    ▀▀▀▀    1:21  ━━━━━━━━━━●────────────────────────────────────────────  7:09
 
-  enter open   < > filter   . actions   esc back   ^K commands     ▣  lastwave
+  enter open   < > filter   . actions   esc back   ^K commands     ▣  LastWave

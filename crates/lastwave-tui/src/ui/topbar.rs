@@ -1,6 +1,6 @@
 //! The top bar: wordmark, home button and the search field, like the official client, the
 //! switch between music services when there are several, and an update button while there is
-//! a newer lastwave.
+//! a newer LastWave.
 
 use ratatui::{
     buffer::Buffer,

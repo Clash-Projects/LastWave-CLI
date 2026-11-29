@@ -27,9 +27,9 @@ pub fn draw(buf: &mut Buffer, app: &mut App, area: Rect) {
         return draw_pinned(buf, app, area, &pinned);
     }
     let device = if app.is_connected() {
-        Span::styled(format!("{}  lastwave", icons().computer), app.accent.color())
+        Span::styled(format!("{}  LastWave", icons().computer), app.accent.color())
     } else {
-        Span::styled(format!("{}  lastwave", icons().computer), p.faint)
+        Span::styled(format!("{}  LastWave", icons().computer), p.faint)
     };
     let device_width = device.width() as u16;
     let device_x = area.right().saturating_sub(device_width + 2);

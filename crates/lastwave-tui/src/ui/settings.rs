@@ -121,7 +121,7 @@ pub fn draw(frame: &mut Frame, app: &mut App, area: Rect) {
                 } else {
                     format!("Saved in {}", app.config_path())
                 };
-                let footer = format!("lastwave {} · {saved}", env!("CARGO_PKG_VERSION"));
+                let footer = format!("LastWave {} · {saved}", env!("CARGO_PKG_VERSION"));
                 buf.set_string(inner.x, y, text::truncate(&footer, inner.width as usize), Style::new().fg(p.faint));
             }
         }
@@ -135,7 +135,7 @@ fn about(app: &App, setting: Setting) -> Cow<'static, str> {
             "This terminal can't show notifications; see the README for which ones can.".into()
         }
         Setting::Colors if app.prefs.colors == ColorChoice::Terminal && !app.knows_terminal_colors() => {
-            "This terminal doesn't tell its colors, so lastwave keeps its own.".into()
+            "This terminal doesn't tell its colors, so LastWave keeps its own.".into()
         }
         Setting::Images if app.prefs.images == ImageProtocol::Auto => {
             format!("How covers reach the terminal. Auto picked {} here.", app.auto_image_protocol().label()).into()

@@ -19,7 +19,7 @@ use crate::{
 const WIDTH: u16 = 64;
 /// A multiple of both row heights, so no half-empty slot is left at the bottom.
 const MAX_ROWS: u16 = 15;
-const THUMB: Size = Size { width: 4, height: 2 };
+const THUMB: Size = Size { width: 6, height: 3 };
 
 /// One visible entry, copied out of the picker.
 struct Row {

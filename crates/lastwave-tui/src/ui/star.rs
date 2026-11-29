@@ -1,4 +1,4 @@
-//! Asks for a star on GitHub, once lastwave is clearly in use: a short note and two buttons.
+//! Asks for a star on GitHub, once LastWave is clearly in use: a short note and two buttons.
 
 use ratatui::{
     buffer::Buffer,
@@ -19,7 +19,7 @@ const WIDTH: u16 = 54;
 const HEIGHT: u16 = 10;
 /// A star that every terminal font has.
 const STAR_ICON: &str = "★";
-const NOTE: &str = "lastwave is free and made in spare time. If you like it, a star on GitHub helps \
+const NOTE: &str = "LastWave is free and made in spare time. If you like it, a star on GitHub helps \
                     other people find it.";
 /// The two buttons, in the order the cursor goes through them.
 pub const STAR: &str = "Star on GitHub";
@@ -33,7 +33,7 @@ pub fn draw(buf: &mut Buffer, app: &mut App, area: Rect) {
     Block::bordered()
         .border_type(BorderType::Rounded)
         .border_style(Style::new().fg(p.faint))
-        .title(Line::from(format!(" {STAR_ICON} Enjoying lastwave? ")).fg(p.text).bold())
+        .title(Line::from(format!(" {STAR_ICON} Enjoying LastWave? ")).fg(p.text).bold())
         .style(Style::new().bg(p.raised))
         .render(popup, buf);
     app.hits.push((popup, Hit::OverlayArea));

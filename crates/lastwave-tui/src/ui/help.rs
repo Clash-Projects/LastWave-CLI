@@ -62,7 +62,7 @@ const GENERAL: Section = (
         ("/", "Search"),
         (",", "Settings"),
         ("?", "This help"),
-        ("U", "Update lastwave"),
+        ("U", "Update LastWave"),
         ("^C  ^Q", "Quit"),
     ],
 );

@@ -1,31 +1,31 @@
 
-   █ ▄▀▄ ▄▀▀ ▀█▀ █   █ ▄▀▄ █ █ █▀▀
-   █ █▀█  ▀▄  █  █ █ █ █▀█ █ █ █▀      ‹     ⌂     ⌕  What do you want to play?
-   ▀ ▀ ▀ ▀▀   ▀   ▀ ▀  ▀ ▀  ▀  ▀▀▀
+   █   ▄▀▄ ▄▀▀ ▀█▀ █   █ ▄▀▄ █ █ █▀▀
+   █   █▀█  ▀▄  █  █ █ █ █▀█ █ █ █▀      ‹     ⌂     ⌕  What do you want to play?
+   █▄▄ ▀ ▀ ▀▀   ▀  ▀▀ ▀▀ ▀ ▀  ▀  ▀▀▀
 
 
    ≡  Your Library          ⤢      Settings
 
    Playlists  Albums  Artists      Playback
 
-   ▄▄▄▄  Liked Songs           ┃   Normalize volume                                                              Off
-   ▄▀▀▄  Playlist · 20 songs   ┃   Play every song at about the same loudness.
-                               ┃
-   ▀▄▄▀  Late Night Coding ⡇⡆⡄ │
-   ▀▀▀▀  Playlist · Sam        │   Home
-                               │
-   ▀▄▄▀  Morning Run           │   Hidden shelves                                                     ‹    None    ›
-   ▀▀▀▀  Playlist · Sam        │   Shelves you hid from Home with its menu. Enter shows them all again.
-                               │
-   ▀▄▄▀  Deep Focus            │
-   ▀▀▀▀  Playlist · Sam        │   Display
-                               │
-   ▀▄▄▀  Sunday Morning        │   Cover art                                                                      On
-   ▀▀▀▀  Playlist · Sam        │   Turn off to save memory and processor time on slower computers.
-                               │
-   ▀▄▄▀  Synthwave Drive       │   Cover images                                                       ‹    Auto    ›
-   ▀▀▀▀  Playlist · Sam        │   How covers reach the terminal. Auto picked Blocks here.
-                               │
+   ▄▄▄▄▄▄  Liked Songs         ┃   Normalize volume                                                              Off
+   ▄▀▀▀▄▄  Playlist · 20 songs ┃   Play every song at about the same loudness.
+   ▄▄▄▄▄▄                      ┃
+   ▀ ▄▄ ▀  Late Night Cod… ⡇⡆⡄ │
+   ▀▄▄▀▀▀  Playlist · Sam      │   Home
+    ▀▀▀▀▀                      │
+   ▀ ▄▄ ▀  Morning Run         │   Hidden shelves                                                     ‹    None    ›
+   ▀▄▄▀▀▀  Playlist · Sam      │   Shelves you hid from Home with its menu. Enter shows them all again.
+    ▀▀▀▀▀                      │
+   ▀ ▄▄ ▀  Deep Focus          │
+   ▀▄▄▀▀▀  Playlist · Sam      │   Display
+    ▀▀▀▀▀                      │
+   ▀ ▄▄ ▀  Sunday Morning      │   Cover art                                                                      On
+   ▀▄▄▀▀▀  Playlist · Sam      │   Turn off to save memory and processor time on slower computers.
+    ▀▀▀▀▀                      │
+   ▀ ▄▄ ▀  Synthwave Drive     │   Cover images                                                       ‹    Auto    ›
+   ▀▄▄▀▀▀  Playlist · Sam      │   How covers reach the terminal. Auto picked Blocks here.
+    ▀▀▀▀▀                      │
                                │ ▌ Theme                                                              ‹  LastWave  ›
                                │ ▌ Preview six built-in themes live. Auto follows Omarchy; theme.toml adds your colo…
 
@@ -33,4 +33,4 @@
   ▄▄▄▄▄▄   Daft Punk · Homework                                                                  ≡   ♪ ━━━━━━━━━━  69%
    ▀▀▀▀    1:21  ━━━━━━━━━━━━━━━━━●─────────────────────────────────────────────────────────────────────────────  7:09
 
-  ↑ ↓ choose   ← → change   esc back   ^K commands   ? help                                                ▣  lastwave
+  ↑ ↓ choose   ← → change   esc back   ^K commands   ? help                                                ▣  LastWave

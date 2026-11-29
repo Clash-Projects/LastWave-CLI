@@ -14,7 +14,7 @@ use crate::{
     views::View,
 };
 
-const COVER: Size = Size { width: 14, height: 7 };
+const COVER: Size = Size { width: 16, height: 8 };
 const GAP: u16 = 3;
 /// Cover, title, subtitle and spacing.
 const CARD_ROWS: u16 = COVER.height + 2 + 2;

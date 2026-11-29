@@ -19,7 +19,7 @@ use crate::{
     views::View,
 };
 
-const PORTRAIT: Size = Size { width: 14, height: 7 };
+const PORTRAIT: Size = Size { width: 16, height: 8 };
 /// Portrait plus a gap.
 const HEADER_ROWS: u16 = PORTRAIT.height + 1;
 

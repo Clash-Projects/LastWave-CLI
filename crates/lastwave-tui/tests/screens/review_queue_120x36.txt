@@ -1,31 +1,31 @@
 
-   █ ▄▀▄ ▄▀▀ ▀█▀ █   █ ▄▀▄ █ █ █▀▀
-   █ █▀█  ▀▄  █  █ █ █ █▀█ █ █ █▀      ‹     ⌂     ⌕  What do you want to play?
-   ▀ ▀ ▀ ▀▀   ▀   ▀ ▀  ▀ ▀  ▀  ▀▀▀
+   █   ▄▀▄ ▄▀▀ ▀█▀ █   █ ▄▀▄ █ █ █▀▀
+   █   █▀█  ▀▄  █  █ █ █ █▀█ █ █ █▀      ‹     ⌂     ⌕  What do you want to play?
+   █▄▄ ▀ ▀ ▀▀   ▀  ▀▀ ▀▀ ▀ ▀  ▀  ▀▀▀
 
 
    ≡  Your Library          ⤢      Queue
 
    Playlists  Albums  Artists                                                                                         ┃
                                    Now playing                                                                        ┃
-   ▄▄▄▄  Liked Songs           ┃                                                                                      ┃
-   ▄▀▀▄  Playlist · 20 songs   ┃ ▌ ▄▄▄▄  Around the World  ⡇⡆⡄                 Homework                       ✓  7:09 ┃
-                               ┃ ▌ ▀▀▀▀  Daft Punk                                                                    ┃
-   ▀▄▄▀  Late Night Coding ⡇⡆⡄ │                                                                                      ┃
-   ▀▀▀▀  Playlist · Sam        │                                                                                      ┃
-                               │   Next in queue                                                                      │
-   ▀▄▄▀  Morning Run           │                                                                                      │
-   ▀▀▀▀  Playlist · Sam        │   ▀▄▄▀  Digital Love                          Discovery                      ✓  5:01 │
-                               │   ▀▀▀▀  Daft Punk                                                                    │
-   ▀▄▄▀  Deep Focus            │                                                                                      │
-   ▀▀▀▀  Playlist · Sam        │   ▀▄▄▀  Weird Fishes / Arpeggi                In Rainbows                       5:18 │
-                               │   ▀▀▀▀  Radiohead                                                                    │
-   ▀▄▄▀  Sunday Morning        │                                                                                      │
-   ▀▀▀▀  Playlist · Sam        │   ▀▄▄▀  Ratio - Edit                          Ratio                             3:21 │
-                               │   ▀▀▀▀  Floating Points                                                              │
-   ▀▄▄▀  Synthwave Drive       │                                                                                      │
-   ▀▀▀▀  Playlist · Sam        │                                                                                      │
-                               │   Next from: Late Night Coding                                                       │
+   ▄▄▄▄▄▄  Liked Songs         ┃                                                                                      ┃
+   ▄▀▀▀▄▄  Playlist · 20 songs ┃ ▌ ▄▄▄▄  Around the World  ⡇⡆⡄                 Homework                       ✓  7:09 ┃
+   ▄▄▄▄▄▄                      ┃ ▌ ▀▀▀▀  Daft Punk                                                                    ┃
+   ▀ ▄▄ ▀  Late Night Cod… ⡇⡆⡄ │                                                                                      ┃
+   ▀▄▄▀▀▀  Playlist · Sam      │                                                                                      ┃
+    ▀▀▀▀▀                      │   Next in queue                                                                      │
+   ▀ ▄▄ ▀  Morning Run         │                                                                                      │
+   ▀▄▄▀▀▀  Playlist · Sam      │   ▀▄▄▀  Digital Love                          Discovery                      ✓  5:01 │
+    ▀▀▀▀▀                      │   ▀▀▀▀  Daft Punk                                                                    │
+   ▀ ▄▄ ▀  Deep Focus          │                                                                                      │
+   ▀▄▄▀▀▀  Playlist · Sam      │   ▀▄▄▀  Weird Fishes / Arpeggi                In Rainbows                       5:18 │
+    ▀▀▀▀▀                      │   ▀▀▀▀  Radiohead                                                                    │
+   ▀ ▄▄ ▀  Sunday Morning      │                                                                                      │
+   ▀▄▄▀▀▀  Playlist · Sam      │   ▀▄▄▀  Ratio - Edit                          Ratio                             3:21 │
+    ▀▀▀▀▀                      │   ▀▀▀▀  Floating Points                                                              │
+   ▀ ▄▄ ▀  Synthwave Drive     │                                                                                      │
+   ▀▄▄▀▀▀  Playlist · Sam      │                                                                                      │
+    ▀▀▀▀▀                      │   Next from: Late Night Coding                                                       │
                                │                                                                                      │
                                │                                                                                      │
 
@@ -33,4 +33,4 @@
   ▄▄▄▄▄▄   Daft Punk · Homework                                                                  ≡   ♪ ━━━━━━━━━━  69%
    ▀▀▀▀    1:21  ━━━━━━━━━━━━━━━━━●─────────────────────────────────────────────────────────────────────────────  7:09
 
-  enter play   . actions   del remove   f like   a add to playlist   esc back   ^K commands   ? help       ▣  lastwave
+  enter play   . actions   del remove   f like   a add to playlist   esc back   ^K commands   ? help       ▣  LastWave
