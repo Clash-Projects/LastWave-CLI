@@ -464,7 +464,7 @@ fn with_keyring(spec: &str, keyring: &str) -> String {
 /// Runs yt-dlp; returns what it printed to stderr. Its warnings stay on: they tell when it
 /// couldn't decrypt cookies.
 async fn export_cookies(spec: &str, file: &Path) -> Result<String> {
-    let mut command = Command::new("yt-dlp");
+    let mut command = Command::new(lastwave_audio::program_path("yt-dlp"));
     command
         .args(["--no-config", "--skip-download", "--cookies-from-browser", spec, "--cookies"])
         .arg(file)

@@ -102,7 +102,12 @@ pub async fn playback() -> Section {
 }
 
 async fn version(name: &str, program: &str, args: &[&str], expect: Expect) -> Check {
-    let output = Command::new(program).args(args).stdin(Stdio::null()).kill_on_drop(true).output().await;
+    let output = Command::new(lastwave_audio::program_path(program))
+        .args(args)
+        .stdin(Stdio::null())
+        .kill_on_drop(true)
+        .output()
+        .await;
     let outcome = match output {
         Ok(output) if output.status.success() => {
             let text = String::from_utf8_lossy(&output.stdout);

@@ -83,8 +83,12 @@ async fn resolve_with_session(
     {
         bail!("Invalid YouTube video identity");
     }
-    let mut command = Command::new("yt-dlp");
+    let mut command = Command::new(lastwave_audio::program_path("yt-dlp"));
     command.args(["--no-config", "--no-playlist", "--no-warnings", "--quiet", "-f", "bestaudio/best", "-g"]);
+    let qjs = lastwave_audio::program_path("qjs");
+    if qjs.is_file() {
+        command.args(["--js-runtimes", &format!("quickjs:{}", qjs.display())]);
+    }
     if let Some(dir) = cache_dir {
         command.arg("--cache-dir").arg(dir);
     }

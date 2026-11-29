@@ -54,6 +54,23 @@ pub enum MpvEvent {
 
 type Pending = Arc<Mutex<HashMap<u64, oneshot::Sender<Result<Value>>>>>;
 
+/// Resolves `name` next to the running `lastwave` executable when bundled together, falling
+/// back to bare `name` on `PATH`.
+pub fn program_path(name: &str) -> std::path::PathBuf {
+    let exe_dir = std::env::current_exe().ok().and_then(|p| p.parent().map(std::path::Path::to_path_buf));
+    program_path_in(name, exe_dir.as_deref())
+}
+
+fn program_path_in(name: &str, dir: Option<&std::path::Path>) -> std::path::PathBuf {
+    if let Some(dir) = dir {
+        let candidate = dir.join(format!("{name}{}", std::env::consts::EXE_SUFFIX));
+        if candidate.is_file() {
+            return candidate;
+        }
+    }
+    std::path::PathBuf::from(name)
+}
+
 pub struct Mpv {
     /// Which mpv this is, as its events say.
     pub instance: u64,
@@ -76,7 +93,7 @@ impl Mpv {
     pub async fn spawn(args: &[String], events: Events) -> Result<Mpv> {
         let instance = INSTANCES.fetch_add(1, Ordering::Relaxed) + 1;
         let transport = transport::Transport::prepare(instance).context("Can't prepare mpv IPC")?;
-        let mut command = Command::new("mpv");
+        let mut command = Command::new(program_path("mpv"));
         command
             .args([
                 "--idle=yes",
@@ -293,6 +310,20 @@ mod tests {
             "commas and = stay in the title"
         );
         assert_eq!(load_options(Some(0.0), "x"), "force-media-title=%1%x");
+    }
+
+    #[test]
+    fn finds_sibling_tool_before_falling_back_to_name() {
+        let dir = std::env::temp_dir().join(format!("lastwave-audio-tool-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let expected_name = format!("mpv{}", std::env::consts::EXE_SUFFIX);
+        let sibling = dir.join(&expected_name);
+        std::fs::write(&sibling, b"").unwrap();
+        assert_eq!(program_path_in("mpv", Some(&dir)), sibling);
+        assert_eq!(program_path_in("yt-dlp", Some(&dir)), std::path::PathBuf::from("yt-dlp"));
+        assert_eq!(program_path_in("mpv", None), std::path::PathBuf::from("mpv"));
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

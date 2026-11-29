@@ -8,6 +8,22 @@ Release archives do not require Rust or a compiler; source builds do. For YouTub
 playback, install `mpv`, `yt-dlp` and Deno separately and put them on PATH. Owned-file
 playback requires `mpv`; the account-free `lastwave demo` needs none of these tools.
 
+## One-command install
+
+Install `lastwave`, companion tools (`mpv`, `yt-dlp`, `qjs`), and register `lastwave` on `PATH`:
+
+**Windows (PowerShell):**
+
+```powershell
+irm https://raw.githubusercontent.com/Pyrexus/LastWave-CLI/main/scripts/install.ps1 | iex
+```
+
+**macOS & Linux:**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Pyrexus/LastWave-CLI/main/scripts/install.sh | sh
+```
+
 ## From source
 
 Install Rust 1.90 or newer and the native C/C++ build tools for your platform. Windows
