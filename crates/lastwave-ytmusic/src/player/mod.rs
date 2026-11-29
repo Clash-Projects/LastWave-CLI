@@ -5,6 +5,7 @@
 //! resolved while the current one plays and appended to mpv's playlist, so mpv moves on to it
 //! without a gap. The player reports what happens through shared [`PlayerEvent`]s.
 
+pub(crate) mod cipher;
 mod mpv;
 mod queue;
 pub(crate) mod stream;
@@ -12,6 +13,7 @@ pub(crate) mod stream;
 use std::{
     collections::{HashMap, HashSet, VecDeque},
     path::PathBuf,
+    sync::Arc,
     time::{Duration, Instant},
 };
 
@@ -29,6 +31,7 @@ use tokio::{
 };
 
 use self::{
+    cipher::PlayerCipher,
     mpv::{Events, Mpv, MpvEvent},
     queue::Queue,
     stream::{BotCheck, Stream},
@@ -104,6 +107,7 @@ impl Player {
             mpv: Some(mpv),
             mpv_args,
             cache_dir: Some(paths.cache.join("ytmusic").join("yt-dlp")),
+            cipher: Arc::new(PlayerCipher::new(paths.cache.join("ytmusic").join("cipher"))),
             ..Engine::new(client, events, mpv_tx, jobs, volume)
         };
         let _ = engine.events.send(PlayerEvent::VolumeChanged { volume });
@@ -252,6 +256,7 @@ struct Engine {
     mpv_events: Events,
     jobs: UnboundedSender<Job>,
     cache_dir: Option<PathBuf>,
+    cipher: Arc<PlayerCipher>,
     queue: Queue,
     /// Songs on their way into the queue, in the order they were added, with their details
     /// once these arrived: each joins only after the ones added before it.
@@ -317,6 +322,7 @@ impl Engine {
             mpv_events,
             jobs,
             cache_dir: None,
+            cipher: Arc::new(PlayerCipher::new(std::env::temp_dir().join("lastwave-cipher-fallback"))),
             queue: Queue::default(),
             adding: VecDeque::new(),
             streams: HashMap::new(),
@@ -544,9 +550,9 @@ impl Engine {
     async fn load_current(&mut self, start_ms: u32) -> Result<()> {
         let Some(track) = self.queue.current().cloned() else { return Ok(()) };
         let video = video_id(&track.uri).to_owned();
-        let url = match self.streams.get(&video).filter(|s| s.fresh()) {
-            Some(stream) => stream.url.clone(),
-            None if self.unresolvable.contains(&video) => format!("ytdl://{video}"),
+        let (url, user_agent, headers) = match self.streams.get(&video).filter(|s| s.fresh()) {
+            Some(stream) => (stream.url.clone(), stream.user_agent.clone(), stream.headers.clone()),
+            None if self.unresolvable.contains(&video) => (format!("ytdl://{video}"), None, Vec::new()),
             None => {
                 self.waiting = Some(start_ms);
                 self.resolve(&video);
@@ -555,7 +561,10 @@ impl Engine {
         };
         self.waiting = None;
         let start = (start_ms > 0).then(|| f64::from(start_ms) / 1000.0);
-        let entry = self.mpv().await?.load(&url, false, start, &media_title(&track)).await?;
+        let title = media_title(&track);
+        let hdr_refs: Vec<(&str, &str)> = headers.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
+        let entry =
+            self.mpv().await?.load_with_headers(&url, false, start, &title, user_agent.as_deref(), &hdr_refs).await?;
         self.current = Some(Loaded { entry, uri: track.uri });
         // Loading in place of what played empties mpv's playlist, the song loaded ahead too.
         self.next = None;
@@ -569,11 +578,11 @@ impl Engine {
         if !self.resolving.insert(video.to_owned()) {
             return;
         }
-        let (jobs, video, cache_dir, client) =
-            (self.jobs.clone(), video.to_owned(), self.cache_dir.clone(), self.client.clone());
+        let (jobs, video, cache_dir, client, cipher) =
+            (self.jobs.clone(), video.to_owned(), self.cache_dir.clone(), self.client.clone(), self.cipher.clone());
         tokio::spawn(async move {
             let started = Instant::now();
-            let result = stream::resolve_for_client(&video, cache_dir, &client).await;
+            let result = stream::resolve_for_client(&video, cache_dir, &client, Some(&cipher)).await;
             tracing::debug!("resolved {video} in {:?}", started.elapsed());
             let _ = jobs.send(Job::Resolved { video, result });
         });
@@ -610,8 +619,10 @@ impl Engine {
         if duration_ms > 0 && self.position_ms + APPEND_BEFORE_END_MS < duration_ms {
             return Ok(());
         }
-        let url = stream.url.clone();
-        let entry = self.mpv().await?.load(&url, true, None, &title).await?;
+        let (url, user_agent, headers) = (stream.url.clone(), stream.user_agent.clone(), stream.headers.clone());
+        let hdr_refs: Vec<(&str, &str)> = headers.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
+        let entry =
+            self.mpv().await?.load_with_headers(&url, true, None, &title, user_agent.as_deref(), &hdr_refs).await?;
         self.next = Some(Loaded { entry, uri });
         Ok(())
     }
@@ -1157,7 +1168,16 @@ mod tests {
     /// A song whose stream is a tone mpv makes itself.
     fn tone(engine: &mut Engine, id: &str, hz: u32, seconds: u32) -> Track {
         let url = format!("av://lavfi:sine=frequency={hz}:duration={seconds}");
-        engine.streams.insert(id.into(), Stream { url, until: Instant::now() + Duration::from_secs(3600) });
+        engine.streams.insert(
+            id.into(),
+            Stream {
+                url,
+                until: Instant::now() + Duration::from_secs(3600),
+                user_agent: None,
+                headers: Vec::new(),
+                source: "test",
+            },
+        );
         Track {
             uri: format!("{TRACK}{id}"),
             name: id.into(),

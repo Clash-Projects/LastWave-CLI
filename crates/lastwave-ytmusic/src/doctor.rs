@@ -18,12 +18,13 @@ pub async fn all(client: &YtMusic) -> Vec<Section> {
     vec![programs().await, innertube(client).await, playback().await]
 }
 
-/// mpv plays, yt-dlp finds the streams, and yt-dlp needs deno for YouTube's challenges.
+/// mpv plays; native InnerTube + QuickJS (.qbc) resolves streams, with yt-dlp and quickjs-ng
+/// (`qjs`) as optional fallbacks (and yt-dlp for browser cookie import).
 pub async fn programs() -> Section {
     let checks = vec![
         version("mpv", "mpv", &["--version"], Expect::Available).await,
-        version("yt-dlp", "yt-dlp", &["--version"], Expect::Available).await,
-        version("deno (for yt-dlp)", "deno", &["--version"], Expect::Available).await,
+        version("yt-dlp (fallback/cookies)", "yt-dlp", &["--version"], Expect::Optional).await,
+        version("qjs (quickjs-ng fallback)", "qjs", &["--version"], Expect::Optional).await,
     ];
     Section { title: "PROGRAMS · playback", checks }
 }
@@ -87,15 +88,20 @@ pub async fn innertube(client: &YtMusic) -> Section {
     Section { title: "INNERTUBE · music.youtube.com", checks }
 }
 
-/// A stream URL resolves, which needs yt-dlp, deno and YouTube to agree.
+/// A stream URL resolves via native InnerTube (`VISIONOS` / `rquickjs` `.qbc`) or `yt-dlp` fallback.
 pub async fn playback() -> Section {
-    let check = timed("Stream URL (yt-dlp)", Expect::Available, async {
+    let check = timed("Stream URL", Expect::Available, async {
         let started = std::time::Instant::now();
-        let stream = player::stream::resolve(TRACK.trim_start_matches("ytmusic:track:"), None).await?.url;
-        let itag = url::Url::parse(&stream)
+        let stream = player::stream::resolve(TRACK.trim_start_matches("ytmusic:track:"), None).await?;
+        let itag = url::Url::parse(&stream.url)
             .ok()
             .and_then(|url| url.query_pairs().find(|(k, _)| k == "itag").map(|(_, v)| v.into_owned()));
-        Ok(format!("itag {} in {:.1} s", itag.unwrap_or_else(|| "?".into()), started.elapsed().as_secs_f32()))
+        Ok(format!(
+            "{} · itag {} in {:.2} s",
+            stream.source,
+            itag.unwrap_or_else(|| "?".into()),
+            started.elapsed().as_secs_f32()
+        ))
     })
     .await;
     Section { title: "STREAMS", checks: vec![check] }
