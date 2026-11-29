@@ -772,10 +772,10 @@ impl App {
         self.start_demo_queue(queued, rest);
     }
 
-    /// Whether every load the app asked for has ended.
+    /// Whether every load the app asked for has ended and any Zen lyrics glide has settled.
     #[cfg(test)]
     pub fn is_idle(&self) -> bool {
-        self.loader.is_idle()
+        self.loader.is_idle() && (!self.zen || (self.lyrics_target() - self.lyrics_scroll).abs() < 0.02)
     }
 
     /// The last session's track is shown and ␣ would continue it.
@@ -1648,16 +1648,19 @@ impl App {
         self.loader.large_cover(url, size);
     }
 
-    /// Eases the lyrics towards the current line. Returns whether they moved.
-    fn scroll_lyrics(&mut self) -> bool {
-        let target = self
-            .lyrics
+    fn lyrics_target(&self) -> f32 {
+        self.lyrics
             .as_ref()
             .and_then(|l| l.result.as_ref())
             .and_then(|r| r.as_ref().ok())
             .and_then(|l| l.as_ref())
             .and_then(|l| l.current_line(self.now.position_ms()))
-            .map_or(0.0, |line| line as f32);
+            .map_or(0.0, |line| line as f32)
+    }
+
+    /// Eases the lyrics towards the current line. Returns whether they moved.
+    fn scroll_lyrics(&mut self) -> bool {
+        let target = self.lyrics_target();
         let distance = target - self.lyrics_scroll;
         if distance.abs() < 0.02 || self.calm() {
             self.lyrics_scroll = target;
