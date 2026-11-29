@@ -206,20 +206,20 @@ async fn a_chip_that_fails_to_load_says_so() {
     assert!(v.filter.is_none() && !v.loading && v.chips().iter().all(|c| !c.selected));
 }
 
-/// On the second day of use lastwave asks for a star on GitHub, once, a few seconds in.
+/// On the second day of use LastWave asks for a star on GitHub, once, a few seconds in.
 #[tokio::test]
 async fn the_star_on_github_is_asked_for_once() {
     let mut h = Harness::fakes(&[YOUTUBE]).await;
     h.app.ask_for_star_after(Duration::from_secs(5));
     h.wait(Duration::from_secs(4)).await;
-    assert!(!h.shows("Enjoying lastwave?"), "not right at the start");
+    assert!(!h.shows("Enjoying LastWave?"), "not right at the start");
     h.wait(Duration::from_secs(2)).await;
-    assert!(h.shows("Enjoying lastwave?"), "{}", h.screen());
+    assert!(h.shows("Enjoying LastWave?"), "{}", h.screen());
     assert!(h.app.usage.star_asked, "it counts as asked the moment it shows");
     h.assert_screen("star");
 
     h.press(Enter).await;
-    assert!(!h.shows("Enjoying lastwave?"));
+    assert!(!h.shows("Enjoying LastWave?"));
     assert_eq!(h.app.opened, [lastwave_core::update::REPO_URL]);
 }
 
@@ -229,7 +229,7 @@ async fn no_thanks_closes_the_star_for_good() {
     h.app.ask_for_star_after(Duration::ZERO);
     h.wait(Duration::from_millis(100)).await;
     h.click_on("No thanks").await;
-    assert!(!h.shows("Enjoying lastwave?") && h.app.opened.is_empty());
+    assert!(!h.shows("Enjoying LastWave?") && h.app.opened.is_empty());
     assert!(h.app.usage.star_asked);
 }
 

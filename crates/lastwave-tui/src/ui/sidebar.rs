@@ -19,9 +19,9 @@ use crate::{
     views::{ListCursor, View},
 };
 
-const THUMB: Size = Size { width: 4, height: 2 };
-/// Two text lines next to the thumbnail, plus a gap.
-const ENTRY_ROWS: u16 = 3;
+const THUMB: Size = Size { width: 6, height: 3 };
+/// Two text lines next to the thumbnail, which sets the entry height.
+const ENTRY_ROWS: u16 = THUMB.height;
 /// Rows above the list: title and filter tabs.
 const LIST_TOP: u16 = 5;
 

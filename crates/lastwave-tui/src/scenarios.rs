@@ -116,7 +116,7 @@ async fn draws_at_any_size(keys: &[KeyCode]) {
         }
     }
     h.resize(120, 36).await;
-    assert!(h.shows("lastwave"), "back at full size:\n{}", h.screen());
+    assert!(h.shows("LastWave"), "back at full size:\n{}", h.screen());
 }
 
 mod any_size {

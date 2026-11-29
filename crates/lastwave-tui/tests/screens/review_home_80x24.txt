@@ -2,7 +2,7 @@
 
    Good evening                                                               ┃
                                                                               ┃
-   ▀ ▄▄ ▀                                ▀ ▄▄ ▀                               ┃
+   ▀ ▄▄ ▀                                ▀ ▄▄ ▀                               │
    ▀▄▄▀▀▀  Liked Songs                   ▀▄▄▀▀▀  Late Night Coding       ⡄⡇⡆  │
     ▀▀▀▀▀                                 ▀▀▀▀▀                               │
                                                                               │
@@ -21,4 +21,4 @@
   ▄▄▄▄▄▄   Daft Punk · Homework                          ≡   ♪ ━━━━━━━━━━  69%
    ▀▀▀▀    1:21  ━━━━━━━━━━●────────────────────────────────────────────  7:09
 
-  enter open   p play   . actions   / search   ^K commands         ▣  lastwave
+  enter open   p play   . actions   / search   ^K commands         ▣  LastWave

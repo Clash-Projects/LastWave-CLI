@@ -1,31 +1,31 @@
 
-   █ ▄▀▄ ▄▀▀ ▀█▀ █   █ ▄▀▄ █ █ █▀▀
-   █ █▀█  ▀▄  █  █ █ █ █▀█ █ █ █▀      ‹     ⌂     ⌕  What do you want to play?
-   ▀ ▀ ▀ ▀▀   ▀   ▀ ▀  ▀ ▀  ▀  ▀▀▀
+   █   ▄▀▄ ▄▀▀ ▀█▀ █   █ ▄▀▄ █ █ █▀▀
+   █   █▀█  ▀▄  █  █ █ █ █▀█ █ █ █▀      ‹     ⌂     ⌕  What do you want to play?
+   █▄▄ ▀ ▀ ▀▀   ▀  ▀▀ ▀▀ ▀ ▀  ▀  ▀▀▀
 
 
-   ≡  Your Library          ⤢       ▀ ▀    ▀ ▀  ▀
-                                    ▀  ▀ ▀▄▀  ▀ ▀   PLAYLIST
-   Playlists  Albums  Artists        ▀ ▀  ▄▄▄ ▀ ▀   Deep Focus
-                                     ▀ ▄▄▄▄▀▀ ▀     By Sam · 10 songs · 55 min
-   ▄▄▄▄  Liked Songs           ┃   ▀ ▀ ▀▀▄▀▀▀  ▀
-   ▄▀▀▄  Playlist · 20 songs   ┃   ▀  ▀ ▀▀▀  ▀ ▀     ▶  Play    ⤨  Shuffle    ···
-                               ┃    ▀ ▀ ▀  ▀ ▀ ▀
-   ▀▄▄▀  Late Night Coding ⡄⡇⡆ │
-   ▀▀▀▀  Playlist · Sam        │     #  TITLE                                   ARTIST                            ◷
-                               │  ────────────────────────────────────────────────────────────────────────────────────
-   ▀▄▄▀  Morning Run           │ ▌   1  Says                                    Nils Frahm                       8:18
-   ▀▀▀▀  Playlist · Sam        │     2  saman                                   Ólafur Arnalds                   2:11
-                               │     3  An Ending (Ascent) - Remastered 2019    Brian Eno                        4:24
- ▎ ▀▄▄▀  Deep Focus            │     4  A Walk                                  Tycho                            5:16
- ▎ ▀▀▀▀  Playlist · Sam        │     5  Cirrus                                  Bonobo                           5:52
-                               │     6  On the Nature of Daylight               Max Richter, Louisa Fuller,…     6:11
-   ▀▄▄▀  Sunday Morning        │     7  Emerald Rush                            Jon Hopkins                      5:36
-   ▀▀▀▀  Playlist · Sam        │     8  #3                                      Aphex Twin                       7:44
-                               │     9  Dayvan Cowboy                           Boards of Canada                 5:00
-   ▀▄▄▀  Synthwave Drive       │    10  Eden                                    Hania Rani                       4:55
-   ▀▀▀▀  Playlist · Sam        │
-                               │
+   ≡  Your Library          ⤢       ▀  ▀    ▀  ▀  ▀
+                                     ▀  ▀ ▀  ▀  ▀ ▀   PLAYLIST
+   Playlists  Albums  Artists      ▀  ▀ ▀ ▄▄▄ ▀ ▀     Deep Focus
+                                   ▀▀ ▀  ▀ ▀▀▄   ▀    By Sam · 10 songs · 55 min
+   ▄▄▄▄▄▄  Liked Songs         ┃    ▀  ▀▄▄▄▄▀▀ ▀  ▀
+   ▄▀▀▀▄▄  Playlist · 20 songs ┃     ▀  ▀▀▀▀▀▀  ▀ ▀    ▶  Play    ⤨  Shuffle    ···
+   ▄▄▄▄▄▄                      ┃   ▀  ▀ ▀  ▀  ▀ ▀
+   ▀ ▄▄ ▀  Late Night Cod… ⡄⡇⡆ │    ▀ ▀  ▀  ▀ ▀  ▀
+   ▀▄▄▀▀▀  Playlist · Sam      │
+    ▀▀▀▀▀                      │     #  TITLE                                   ARTIST                            ◷
+   ▀ ▄▄ ▀  Morning Run         │  ────────────────────────────────────────────────────────────────────────────────────
+   ▀▄▄▀▀▀  Playlist · Sam      │ ▌   1  Says                                    Nils Frahm                       8:18
+    ▀▀▀▀▀                      │     2  saman                                   Ólafur Arnalds                   2:11
+ ▎ ▀ ▄▄ ▀  Deep Focus          │     3  An Ending (Ascent) - Remastered 2019    Brian Eno                        4:24
+ ▎ ▀▄▄▀▀▀  Playlist · Sam      │     4  A Walk                                  Tycho                            5:16
+    ▀▀▀▀▀                      │     5  Cirrus                                  Bonobo                           5:52
+   ▀ ▄▄ ▀  Sunday Morning      │     6  On the Nature of Daylight               Max Richter, Louisa Fuller,…     6:11
+   ▀▄▄▀▀▀  Playlist · Sam      │     7  Emerald Rush                            Jon Hopkins                      5:36
+    ▀▀▀▀▀                      │     8  #3                                      Aphex Twin                       7:44
+   ▀ ▄▄ ▀  Synthwave Drive     │     9  Dayvan Cowboy                           Boards of Canada                 5:00
+   ▀▄▄▀▀▀  Playlist · Sam      │    10  Eden                                    Hania Rani                       4:55
+    ▀▀▀▀▀                      │
                                │
                                │
 
@@ -33,4 +33,4 @@
   ▄▄▄▄▄▄   Daft Punk · Homework                                                                  ≡   ♪ ━━━━━━━━━━  69%
    ▀▀▀▀    1:21  ━━━━━━━━━━━━━━━━━●─────────────────────────────────────────────────────────────────────────────  7:09
 
-  enter play   . actions   f like   q queue   a add to playlist   z now playing   esc back                 ▣  lastwave
+  enter play   . actions   f like   q queue   a add to playlist   z now playing   esc back                 ▣  LastWave

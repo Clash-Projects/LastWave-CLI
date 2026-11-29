@@ -23,17 +23,21 @@ use crate::{
 /// Rows down to the column header: label, title, meta line, buttons, gap and the header.
 const HEADER_ROWS: u16 = 6;
 /// Cover in the header of playlists and albums, when the window is tall enough for it.
-const HEADER_COVER: Size = Size { width: 14, height: 7 };
-const COVER_HEADER_MIN_HEIGHT: u16 = 22;
+const HEADER_COVER: Size = Size { width: 16, height: 8 };
+const COVER_HEADER_MIN_HEIGHT: u16 = HEADER_COVER.height + 15;
 /// Search result thumbnails, the size the sidebar uses.
-const THUMB: Size = Size { width: 4, height: 2 };
+const THUMB: Size = Size { width: 6, height: 3 };
+/// Queue rows keep their compact height; taller thumbnails there would hide upcoming tracks.
+const QUEUE_THUMB: Size = Size { width: 4, height: 2 };
 /// Rows per search result with a thumbnail: two lines of text beside it, then a gap.
 const RESULT_ROWS: u16 = THUMB.height + 1;
 /// Shorter result lists drop the thumbnails and give each result one row.
 const RESULT_THUMBS_MIN_HEIGHT: u16 = 3 * RESULT_ROWS;
+const QUEUE_RESULT_ROWS: u16 = QUEUE_THUMB.height + 1;
+const QUEUE_RESULT_THUMBS_MIN_HEIGHT: u16 = 3 * QUEUE_RESULT_ROWS;
 
-/// A thumbnail to draw once the buffer is free: slot, cover URL and whether it is round.
-type Thumb = (Rect, Option<String>, bool);
+/// A thumbnail to draw once the buffer is free: slot, cover URL, shape and requested size.
+type Thumb = (Rect, Option<String>, bool, Size);
 
 /// Colors and state shared by every row of a list.
 struct RowStyle<'a> {
@@ -120,8 +124,8 @@ pub fn draw(frame: &mut Frame, app: &mut App, area: Rect) {
         View::Queue(view) => queue(buf, view, inner, &style, &mut app.hits, &mut thumbs),
         View::Home(_) | View::Artist(_) | View::Library(_) | View::Settings(_) => 0,
     };
-    for (slot, url, round) in thumbs {
-        if !super::cover(frame, app, url.as_deref(), THUMB, round, slot) {
+    for (slot, url, round, size) in thumbs {
+        if !super::cover(frame, app, url.as_deref(), size, round, slot) {
             frame.buffer_mut().set_style(slot, Style::new().bg(p.raised));
         }
     }
@@ -280,7 +284,7 @@ fn search(
         return list.height as usize;
     }
 
-    let grid = ResultGrid::new(list.width, list.height >= RESULT_THUMBS_MIN_HEIGHT);
+    let grid = ResultGrid::new(list.width, list.height >= RESULT_THUMBS_MIN_HEIGHT, THUMB);
     view.entry_rows = grid.rows;
     let fitting = (list.height / grid.rows) as usize;
     let visible = view.list.visible(fitting, view.entries.len());
@@ -296,7 +300,7 @@ fn search(
             continue;
         };
         result.playing = style.playing_uri.as_deref() == Some(result.uri);
-        let row = Rect::new(list.x, y, list.width, grid.rows.min(THUMB.height));
+        let row = Rect::new(list.x, y, list.width, grid.rows.min(grid.thumb.height));
         highlight(buf, list, y, row.height, index == view.list.selected && !typing, style);
         hits.push((row_band(list, y, row.height), Hit::Row(index)));
         grid.draw(buf, row, index, &result, style, hits, thumbs);
@@ -321,7 +325,7 @@ fn queue(
     // A blank row under the page title; with thumbnails, section titles bring another one, as
     // they do between sections.
     let list = Rect { y: area.y + 2, height: area.height.saturating_sub(2), ..area };
-    let grid = ResultGrid::new(list.width, list.height >= RESULT_THUMBS_MIN_HEIGHT);
+    let grid = ResultGrid::new(list.width, list.height >= QUEUE_RESULT_THUMBS_MIN_HEIGHT, QUEUE_THUMB);
     if view.rows.is_empty() {
         buf.set_string(list.x, area.y + 2, "Nothing is playing.", Style::new().fg(p.muted));
         let hint = "What plays next shows here once something plays.";
@@ -345,7 +349,7 @@ fn queue(
             QueueRow::Next { track, .. } => (track, false),
         };
         let result = Summary { playing, ..Summary::track(track) };
-        let row = Rect::new(list.x, y, list.width, grid.rows.min(THUMB.height));
+        let row = Rect::new(list.x, y, list.width, grid.rows.min(grid.thumb.height));
         highlight(buf, list, y, row.height, index == view.list.selected, style);
         hits.push((row_band(list, y, row.height), Hit::Row(index)));
         grid.draw(buf, row, index, &result, style, hits, thumbs);
@@ -445,6 +449,7 @@ impl<'a> Summary<'a> {
 /// column and a tail with the heart and a short right-aligned field.
 struct ResultGrid {
     thumbnails: bool,
+    thumb: Size,
     /// Screen rows per result.
     rows: u16,
     lead: u16,
@@ -457,14 +462,14 @@ impl ResultGrid {
     /// Heart plus a five-column field.
     const TAIL: usize = 7;
 
-    fn new(width: u16, thumbnails: bool) -> Self {
-        let lead = if thumbnails { THUMB.width + 2 } else { 5 };
+    fn new(width: u16, thumbnails: bool, thumb: Size) -> Self {
+        let lead = if thumbnails { thumb.width + 2 } else { 5 };
         let text = (width as usize).saturating_sub(lead as usize + 2 + Self::TAIL);
         // With thumbnails the meta line sits under the name, so the second column only holds
         // a song's album and is worth it in wide windows only.
         let name = if thumbnails && width < 80 { text } else { text * 55 / 100 };
         let second = text.saturating_sub(name + 2);
-        Self { thumbnails, rows: if thumbnails { RESULT_ROWS } else { 1 }, lead, name, second }
+        Self { thumbnails, thumb, rows: if thumbnails { thumb.height + 1 } else { 1 }, lead, name, second }
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -482,8 +487,8 @@ impl ResultGrid {
         let (x, y) = (row.x + self.lead, row.y);
         let second_x = x + (self.name + 2) as u16;
         if self.thumbnails {
-            let slot = Rect::new(row.x, y, THUMB.width, THUMB.height);
-            thumbs.push((slot, result.image_url.map(str::to_owned), result.round));
+            let slot = Rect::new(row.x, y, self.thumb.width, self.thumb.height);
+            thumbs.push((slot, result.image_url.map(str::to_owned), result.round, self.thumb));
         } else {
             // Songs get a quiet note; the other kinds stand out.
             let color = if result.song { p.faint } else { style.accent };

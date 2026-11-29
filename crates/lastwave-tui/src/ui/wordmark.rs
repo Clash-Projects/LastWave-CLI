@@ -1,23 +1,24 @@
-//! The lastwave wordmark: a pixel font drawn with half blocks, tinted with the accent color.
+//! The LastWave wordmark: a pixel font drawn with half blocks, tinted with the accent color.
 
 use ratatui::{buffer::Buffer, style::Style};
 
 use crate::theme::Rgb;
 
 /// Glyphs five pixels tall (the sixth row stays empty); two pixel rows make one text row.
-const GLYPHS: [(char, [&str; 6]); 7] = [
-    ('l', ["#", "#", "#", "#", "#", "."]),
+const GLYPHS: [(char, [&str; 6]); 8] = [
+    ('L', ["#..", "#..", "#..", "#..", "#..", "###"]),
     ('a', [".#.", "#.#", "###", "#.#", "#.#", "..."]),
     ('s', [".##", "#..", ".#.", "..#", "##.", "..."]),
     ('t', ["###", ".#.", ".#.", ".#.", ".#.", "..."]),
     ('w', ["#...#", "#...#", "#.#.#", "#.#.#", ".#.#.", "....."]),
+    ('W', ["#...#", "#...#", "#.#.#", "#.#.#", "##.##", "....."]),
     ('v', ["#.#", "#.#", "#.#", "#.#", ".#.", "..."]),
     ('e', ["###", "#..", "##.", "#..", "###", "..."]),
 ];
-const WORD: &str = "lastwave";
+const WORD: &str = "LastWave";
 
 pub const HEIGHT: u16 = 3;
-pub const WIDTH: u16 = 31;
+pub const WIDTH: u16 = 33;
 
 /// Draws the wordmark with its top-left corner at `x`, `y`.
 pub fn draw(buf: &mut Buffer, x: u16, y: u16, accent: Rgb) {
