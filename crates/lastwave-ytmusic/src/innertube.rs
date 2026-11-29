@@ -329,6 +329,65 @@ impl InnerTube {
     pub fn sign_in_text(&self) -> Option<String> {
         self.auth.lock().unwrap().as_ref().map(Auth::text)
     }
+
+    pub(crate) fn http_client(&self) -> &reqwest::Client {
+        &self.http
+    }
+
+    pub(crate) fn web_version_str(&self) -> &str {
+        &self.version
+    }
+
+    pub(crate) fn gl(&self) -> Option<&str> {
+        self.gl.as_deref()
+    }
+
+    pub(crate) fn visitor_data(&self) -> Option<String> {
+        self.visitor.lock().unwrap().clone()
+    }
+
+    /// Fetches and caches a YouTube `visitorData` token once when no InnerTube call has
+    /// populated it yet (required by `VISIONOS` / `ANDROID_VR` `/player` requests).
+    pub(crate) async fn ensure_visitor_data(&self) -> Option<String> {
+        if let Some(v) = self.visitor_data() {
+            return Some(v);
+        }
+        let body = json!({ "context": self.context(ClientKind::Web, None) });
+        let url = format!("{API}visitor_id?prettyPrint=false");
+        let mut req = self.http.post(url).json(&body).header("Referer", format!("{ORIGIN}/"));
+        for (name, value) in self.headers(ClientKind::Web, None) {
+            req = req.header(name, value);
+        }
+        let resp = req.send().await.ok()?;
+        let val: Value = resp.json().await.ok()?;
+        let visitor = val.pointer("/responseContext/visitorData").and_then(Value::as_str)?;
+        let mut slot = self.visitor.lock().unwrap();
+        if slot.is_none() {
+            *slot = Some(visitor.to_owned());
+        }
+        slot.clone()
+    }
+
+    /// Auth headers (`Cookie`, `Authorization`, `X-Goog-AuthUser`, `X-Goog-PageId`) and the
+    /// active brand `page_id` for a signed-in request to `origin`, or `None` when signed out.
+    pub(crate) fn signed_in_headers(&self, origin: &str) -> Option<PlayerAuth> {
+        let auth = self.auth.lock().unwrap();
+        let auth = auth.as_ref()?;
+        let mut headers = vec![("Cookie", auth.jar.header(HOST))];
+        if let Some(sapisid) = sapisid(&auth.jar) {
+            headers.push(("Authorization", sapisid_hash(sapisid, unix_time(), origin)));
+        }
+        headers.push(("X-Goog-AuthUser", auth.identity.index.to_string()));
+        if let Some(page_id) = &auth.identity.page_id {
+            headers.push(("X-Goog-PageId", page_id.clone()));
+        }
+        Some(PlayerAuth { headers, page_id: auth.identity.page_id.clone() })
+    }
+}
+
+pub(crate) struct PlayerAuth {
+    pub headers: Vec<(&'static str, String)>,
+    pub page_id: Option<String>,
 }
 
 impl Auth {

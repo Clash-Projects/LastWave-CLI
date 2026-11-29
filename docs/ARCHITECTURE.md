@@ -18,7 +18,7 @@ The supplied [Firebird Rust backend](analysis/firebird.md), inspected at `a5c8cf
 | --- | --- | --- |
 | `lastwave` | CLI commands, startup, logging, dependency checks, account management, headless playback and demo | Original command help, source/audio diagnostics and safe installation |
 | `lastwave-core` | Catalog/player models, config, paths, HTTP policy and lyrics contracts | Provider identity, capabilities, owned-source identity, matching policy and explicit audio telemetry |
-| `lastwave-ytmusic` | InnerTube catalog, browser-cookie sign-in, account/library actions and yt-dlp resolution | Authenticated format selection where supported; honest codec/bitrate metadata; provider adapter |
+| `lastwave-ytmusic` | InnerTube catalog, browser-cookie sign-in, account/library actions, native `VISIONOS`/QuickJS (`.qbc`) stream resolution and `yt-dlp` (`quickjs-ng`) fallback | Authenticated format selection where supported; honest codec/bitrate metadata; provider adapter |
 | `lastwave-tui` | App state, event loop, async loader, views, artwork, input, persistence and test harness | Original layout, theme selection/preview, source badges, device picker and quality details |
 | `lastwave-os` | Native lifecycle, media controls, power/settings events and secret-store interfaces | Windows support and tested process supervision |
 | New owned-source adapters | Not present in the reference | Local metadata/scanning, Subsonic-compatible API and Jellyfin API behind the same source contracts |

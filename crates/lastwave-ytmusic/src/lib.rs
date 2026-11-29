@@ -1,5 +1,6 @@
 //! YouTube Music for lastwave: the catalog through InnerTube (the API music.youtube.com itself
-//! uses), playback through mpv with stream URLs from yt-dlp. Signed out is a first-class mode:
+//! uses), playback through mpv with native InnerTube + QuickJS (`.qbc`) stream resolution and
+//! optional `yt-dlp` (`quickjs-ng`) fallback. Signed out is a first-class mode:
 //! browsing and playing work without an account; liking and the library need the cookies of
 //! a browser that is signed in.
 

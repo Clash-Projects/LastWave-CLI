@@ -12,7 +12,7 @@ body:
     id: environment
     attributes:
       label: Environment
-      description: LastWave version, OS, terminal, mpv, yt-dlp and Deno versions.
+      description: LastWave version, OS, terminal, mpv, and optional yt-dlp / qjs versions.
     validations:
       required: true
   - type: textarea

@@ -47,8 +47,8 @@
 | Dependency | When you need it | Purpose |
 | :--- | :--- | :--- |
 | [mpv](https://mpv.io/installation/) | Any audio playback | Plays YouTube Music and owned audio; provides output device and decoder information. |
-| [yt-dlp](https://github.com/yt-dlp/yt-dlp#installation), **2025.11.12+** | YouTube Music playback | Resolves playable streams. |
-| [Deno](https://docs.deno.com/runtime/getting_started/installation/) | YouTube Music playback | Runs the JavaScript challenges used by yt-dlp. |
+| [yt-dlp](https://github.com/yt-dlp/yt-dlp#installation), **2025.11.12+** *(optional)* | Fallback & browser cookie import | Backup stream resolution and reading browser sign-in cookies; primary YouTube Music streams resolve natively via InnerTube + in-process QuickJS (`.qbc`). |
+| [quickjs-ng (`qjs`)](https://github.com/quickjs-ng/quickjs/releases) *(optional)* | Fallback stream challenges | Lightweight JS runtime used if `yt-dlp` fallback runs; Deno is not required. |
 | [Rust 1.90+ and Cargo](https://rustup.rs/) | Building from source only | Compiles and installs LastWave. |
 | Native C/C++ build tools | Building from source only | Windows: MSVC and Windows SDK. Linux: C compiler, CMake, pkg-config and OpenSSL development headers. macOS: Xcode Command Line Tools. |
 

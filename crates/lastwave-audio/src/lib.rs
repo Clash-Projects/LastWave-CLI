@@ -208,8 +208,22 @@ impl Mpv {
     /// Loads a URL, replacing what plays or appended to the playlist, maybe starting at
     /// `start` seconds, with `title` for the song. Returns the playlist entry's ID.
     pub async fn load(&mut self, url: &str, append: bool, start: Option<f64>, title: &str) -> Result<u64> {
+        self.load_with_headers(url, append, start, title, None, &[]).await
+    }
+
+    /// Like [`Mpv::load`], passing an explicit HTTP `User-Agent` and extra request headers
+    /// when a stream CDN binds URLs to the client that resolved them.
+    pub async fn load_with_headers(
+        &mut self,
+        url: &str,
+        append: bool,
+        start: Option<f64>,
+        title: &str,
+        user_agent: Option<&str>,
+        headers: &[(&str, &str)],
+    ) -> Result<u64> {
         let mode = if append { "append" } else { "replace" };
-        let options = load_options(start, title);
+        let options = load_options_with_headers(start, title, user_agent, headers);
         let command = if self.legacy_loadfile {
             json!(["loadfile", url, mode, options])
         } else {
@@ -230,10 +244,34 @@ impl Mpv {
 
 /// The options of a `loadfile`: where to start, and the title mixers and the window show. mpv
 /// takes `%<bytes>%` before a value as its quoting, so a title may have commas and `=`.
+#[cfg(test)]
 fn load_options(start: Option<f64>, title: &str) -> String {
+    load_options_with_headers(start, title, None, &[])
+}
+
+fn load_options_with_headers(
+    start: Option<f64>,
+    title: &str,
+    user_agent: Option<&str>,
+    headers: &[(&str, &str)],
+) -> String {
     let mut options = format!("force-media-title=%{}%{title}", title.len());
     if let Some(start) = start.filter(|s| *s > 0.0) {
         options.push_str(&format!(",start={start:.3}"));
+    }
+    if let Some(ua) = user_agent.filter(|ua| !ua.is_empty() && !ua.chars().any(char::is_control)) {
+        options.push_str(&format!(",user-agent=%{}%{ua}", ua.len()));
+    }
+    let fields: Vec<String> = headers
+        .iter()
+        .filter(|(k, v)| {
+            !k.is_empty() && !v.is_empty() && !k.chars().any(char::is_control) && !v.chars().any(char::is_control)
+        })
+        .map(|(k, v)| format!("{k}: {v}"))
+        .collect();
+    if !fields.is_empty() {
+        let joined = fields.join(",");
+        options.push_str(&format!(",http-header-fields=%{}%{joined}", joined.len()));
     }
     options
 }
@@ -324,6 +362,17 @@ mod tests {
         assert_eq!(program_path_in("yt-dlp", Some(&dir)), std::path::PathBuf::from("yt-dlp"));
         assert_eq!(program_path_in("mpv", None), std::path::PathBuf::from("mpv"));
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn quotes_user_agent_and_headers_with_commas_for_mpv() {
+        let ua = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) (KHTML, like Gecko)";
+        let headers = [("Origin", "https://www.youtube.com"), ("Referer", "https://www.youtube.com/")];
+        let opts = load_options_with_headers(Some(3.0), "Song", Some(ua), &headers);
+        assert!(opts.contains(&format!("user-agent=%{}%{ua}", ua.len())), "{opts}");
+        assert!(opts.contains("http-header-fields=%"), "{opts}");
+        assert!(opts.contains("Origin: https://www.youtube.com"), "{opts}");
+        assert!(opts.contains("Referer: https://www.youtube.com/"), "{opts}");
     }
 
     #[test]

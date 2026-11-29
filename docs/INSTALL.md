@@ -4,9 +4,11 @@ Use a truecolor terminal; 80×24 is the minimum practical size. Text icons and b
 artwork work without a Nerd Font or image protocol.
 
 **No npm or Node.js installation is required.** LastWave is a native Rust application.
-Release archives do not require Rust or a compiler; source builds do. For YouTube Music
-playback, install `mpv`, `yt-dlp` and Deno separately and put them on PATH. Owned-file
-playback requires `mpv`; the account-free `lastwave demo` needs none of these tools.
+Release archives do not require Rust or a compiler; source builds do. For playback,
+install `mpv` and put it on PATH. Primary YouTube Music streams resolve natively via
+InnerTube and an embedded QuickJS (`.qbc`) cipher; `yt-dlp` and `quickjs-ng` (`qjs`)
+are optional on PATH for fallback stream resolution and browser cookie import (Deno is not
+required). The account-free `lastwave demo` needs none of these tools.
 
 ## One-command install
 
@@ -79,8 +81,9 @@ replace the binary manually or rerun the source installer.
 
 ## Playback tools and first run
 
-Install `mpv`, `yt-dlp` (2025.11.12 or newer) and `deno` separately using your package
-manager or each project's installer. Make all three available on PATH.
+Install `mpv` using your package manager and make it available on PATH. Optionally install
+`yt-dlp` (2025.11.12 or newer) and `quickjs-ng` (`qjs`) for fallback stream resolution
+and browser cookie import. Deno is not required.
 
 ```sh
 lastwave --version
