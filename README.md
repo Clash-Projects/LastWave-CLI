@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Pyrexus/LastWave-CLI/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/release-v1.0.0-75dfca?style=flat-square&amp;labelColor=111e29" alt="Release v1.0.0"></a>
-  <a href="https://github.com/Pyrexus/LastWave-CLI/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Pyrexus/LastWave-CLI/ci.yml?branch=main&amp;style=flat-square&amp;labelColor=111e29&amp;color=75dfca&amp;label=build" alt="Build status"></a>
+  <a href="https://github.com/Clash-Projects/LastWave-CLI/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/release-v1.0.0-75dfca?style=flat-square&amp;labelColor=111e29" alt="Release v1.0.0"></a>
+  <a href="https://github.com/Clash-Projects/LastWave-CLI/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Clash-Projects/LastWave-CLI/ci.yml?branch=main&amp;style=flat-square&amp;labelColor=111e29&amp;color=75dfca&amp;label=build" alt="Build status"></a>
   <a href="https://www.rust-lang.org/"><img src="https://img.shields.io/badge/Rust-1.90%2B-83b9ed?style=flat-square&amp;labelColor=111e29" alt="Rust 1.90 or newer for source builds"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-83b9ed?style=flat-square&amp;labelColor=111e29" alt="GPL v3 license"></a>
 </p>
@@ -20,7 +20,7 @@
   <a href="#keyboard--mouse">Keybindings</a> ·
   <a href="#command-reference">Commands</a> ·
   <a href="docs/CONFIGURATION.md">Configuration</a> ·
-  <a href="https://github.com/Pyrexus/LastWave-CLI/releases/tag/v1.0.0">Release notes</a>
+  <a href="https://github.com/Clash-Projects/LastWave-CLI/releases/tag/v1.0.0">Release notes</a>
 </p>
 
 ---
@@ -65,13 +65,13 @@ Installs `lastwave`, companion playback tools (`mpv`, `yt-dlp`, `qjs`), and regi
 **Windows (PowerShell):**
 
 ```powershell
-irm https://raw.githubusercontent.com/Pyrexus/LastWave-CLI/main/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/Clash-Projects/LastWave-CLI/main/scripts/install.ps1 | iex
 ```
 
 **macOS & Linux:**
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Pyrexus/LastWave-CLI/main/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/Clash-Projects/LastWave-CLI/main/scripts/install.sh | sh
 ```
 
 Then open a new terminal and run `lastwave`.
@@ -82,12 +82,12 @@ Choose your operating system and CPU. Windows uses `.zip`; macOS and Linux use `
 
 | Platform | Intel / AMD · x86_64 | ARM64 |
 | :--- | :--- | :--- |
-| **Windows** | [Download ZIP](https://github.com/Pyrexus/LastWave-CLI/releases/download/v1.0.0/lastwave-ytmusic-x86_64-pc-windows-msvc.zip) | [Download ZIP](https://github.com/Pyrexus/LastWave-CLI/releases/download/v1.0.0/lastwave-ytmusic-aarch64-pc-windows-msvc.zip) |
-| **macOS** | [Download Intel](https://github.com/Pyrexus/LastWave-CLI/releases/download/v1.0.0/lastwave-ytmusic-x86_64-apple-darwin.tar.gz) | [Download Apple silicon](https://github.com/Pyrexus/LastWave-CLI/releases/download/v1.0.0/lastwave-ytmusic-aarch64-apple-darwin.tar.gz) |
-| **Linux** | [Download TAR.GZ](https://github.com/Pyrexus/LastWave-CLI/releases/download/v1.0.0/lastwave-ytmusic-x86_64-unknown-linux-gnu.tar.gz) | [Download TAR.GZ](https://github.com/Pyrexus/LastWave-CLI/releases/download/v1.0.0/lastwave-ytmusic-aarch64-unknown-linux-gnu.tar.gz) |
+| **Windows** | [Download ZIP](https://github.com/Clash-Projects/LastWave-CLI/releases/download/v1.0.0/lastwave-ytmusic-x86_64-pc-windows-msvc.zip) | [Download ZIP](https://github.com/Clash-Projects/LastWave-CLI/releases/download/v1.0.0/lastwave-ytmusic-aarch64-pc-windows-msvc.zip) |
+| **macOS** | [Download Intel](https://github.com/Clash-Projects/LastWave-CLI/releases/download/v1.0.0/lastwave-ytmusic-x86_64-apple-darwin.tar.gz) | [Download Apple silicon](https://github.com/Clash-Projects/LastWave-CLI/releases/download/v1.0.0/lastwave-ytmusic-aarch64-apple-darwin.tar.gz) |
+| **Linux** | [Download TAR.GZ](https://github.com/Clash-Projects/LastWave-CLI/releases/download/v1.0.0/lastwave-ytmusic-x86_64-unknown-linux-gnu.tar.gz) | [Download TAR.GZ](https://github.com/Clash-Projects/LastWave-CLI/releases/download/v1.0.0/lastwave-ytmusic-aarch64-unknown-linux-gnu.tar.gz) |
 
 1. Install the [playback tools](#before-you-install).
-2. Download your archive and compare its SHA-256 hash with the matching `.sha256` file or [`SHA256SUMS`](https://github.com/Pyrexus/LastWave-CLI/releases/download/v1.0.0/SHA256SUMS).
+2. Download your archive and compare its SHA-256 hash with the matching `.sha256` file or [`SHA256SUMS`](https://github.com/Clash-Projects/LastWave-CLI/releases/download/v1.0.0/SHA256SUMS).
 3. Extract the archive and put `lastwave` (`lastwave.exe` on Windows) in a directory on PATH.
 4. Open a terminal and run `lastwave --version`, then `lastwave doctor --offline`.
 
@@ -99,7 +99,7 @@ See the [installation guide](docs/INSTALL.md) for checksum commands and details.
 Install Rust and your platform's native build tools first, then use a complete checkout including `vendor/`:
 
 ```sh
-git clone https://github.com/Pyrexus/LastWave-CLI.git
+git clone https://github.com/Clash-Projects/LastWave-CLI.git
 cd LastWave-CLI
 cargo install --locked --path crates/lastwave
 ```
@@ -243,5 +243,5 @@ Contributions and reproducible bug reports are welcome. Include your platform, t
 <p align="center">
   <strong>LastWave CLI</strong><br>
   GPL v3 · <a href="LICENSE">License</a> · <a href="NOTICE">Notices</a> · <a href="THIRD_PARTY_LICENSES.md">Third-party licenses</a><br>
-  <a href="https://github.com/Pyrexus/LastWave-CLI/issues">Report an issue</a> · <a href="https://github.com/Pyrexus/LastWave-CLI/releases">All releases</a>
+  <a href="https://github.com/Clash-Projects/LastWave-CLI/issues">Report an issue</a> · <a href="https://github.com/Clash-Projects/LastWave-CLI/releases">All releases</a>
 </p>

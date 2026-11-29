@@ -14,16 +14,16 @@ use sha2::{Digest, Sha256};
 
 use crate::paths::Paths;
 
-const REPO: &str = "Pyrexus/LastWave-CLI";
+const REPO: &str = "Clash-Projects/LastWave-CLI";
 /// lastwave's page on GitHub.
-pub const REPO_URL: &str = "https://github.com/Pyrexus/LastWave-CLI";
+pub const REPO_URL: &str = "https://github.com/Clash-Projects/LastWave-CLI";
 const USER_AGENT: &str = concat!("lastwave/", env!("CARGO_PKG_VERSION"));
 /// GitHub answers 60 requests an hour without an account; a look every few hours is plenty.
 const CHECK_INTERVAL: Duration = Duration::from_secs(6 * 60 * 60);
 /// Bounds the whole download, which the usual request timeout would cut short.
 const DOWNLOAD_TIMEOUT: Duration = Duration::from_secs(5 * 60);
 /// What to run where lastwave can't replace itself.
-pub const INSTALLER: &str = "Download and replace the binary from https://github.com/Pyrexus/LastWave-CLI/releases/latest or rerun the source installer.";
+pub const INSTALLER: &str = "Download and replace the binary from https://github.com/Clash-Projects/LastWave-CLI/releases/latest or rerun the source installer.";
 /// Enabled only after project-owned release artifacts and replacement checks are verified.
 pub const ENABLED: bool = false;
 
@@ -35,7 +35,7 @@ pub enum PackageManager {
     /// The system's, such as pacman with lastwave-bin from the AUR.
     System,
     Nix,
-    /// mise, with `github:Pyrexus/LastWave-CLI[matching=…]`; it keeps each version in a folder of its
+    /// mise, with `github:Clash-Projects/LastWave-CLI[matching=…]`; it keeps each version in a folder of its
     /// own.
     Mise,
 }
@@ -336,7 +336,7 @@ mod tests {
         assert_eq!(of("/home/linuxbrew/.linuxbrew/Cellar/lastwave/0.3.0/bin/lastwave"), Some(PackageManager::Homebrew));
         assert_eq!(of("/usr/bin/lastwave"), Some(PackageManager::System));
         assert_eq!(
-            of("/home/sam/.local/share/mise/installs/github-Pyrexus-LastWave-CLI/0.3.0/lastwave"),
+            of("/home/sam/.local/share/mise/installs/github-Clash-Projects-LastWave-CLI/0.3.0/lastwave"),
             Some(PackageManager::Mise)
         );
         assert_eq!(of("/home/sam/.local/bin/lastwave"), None);

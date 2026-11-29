@@ -17,13 +17,13 @@ Install `lastwave`, companion tools (`mpv`, `yt-dlp`, `qjs`), and register `last
 **Windows (PowerShell):**
 
 ```powershell
-irm https://raw.githubusercontent.com/Pyrexus/LastWave-CLI/main/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/Clash-Projects/LastWave-CLI/main/scripts/install.ps1 | iex
 ```
 
 **macOS & Linux:**
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/Pyrexus/LastWave-CLI/main/scripts/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/Clash-Projects/LastWave-CLI/main/scripts/install.sh | sh
 ```
 
 ## From source
@@ -33,7 +33,7 @@ requires the MSVC toolchain and Windows SDK. Linux builds need a C compiler, CMa
 pkg-config and the OpenSSL development package. Use a full checkout that includes `vendor/`:
 
 ```sh
-git clone https://github.com/Pyrexus/LastWave-CLI.git
+git clone https://github.com/Clash-Projects/LastWave-CLI.git
 cd LastWave-CLI
 cargo build --release --locked -p lastwave
 ```
@@ -57,7 +57,7 @@ checkout and do not install dependencies or modify your PATH.
 ## Release archives
 
 Download the archive matching your OS and CPU from
-[GitHub Releases](https://github.com/Pyrexus/LastWave-CLI/releases). Archive names are:
+[GitHub Releases](https://github.com/Clash-Projects/LastWave-CLI/releases). Archive names are:
 
 | Platform | Archive |
 | --- | --- |

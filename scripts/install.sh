@@ -1,10 +1,10 @@
 #!/usr/bin/env sh
 # Install LastWave CLI, companion playback tools, and register the `lastwave` command.
 # Remote one-liner:
-#   curl -fsSL https://raw.githubusercontent.com/Pyrexus/LastWave-CLI/main/scripts/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/Clash-Projects/LastWave-CLI/main/scripts/install.sh | sh
 set -eu
 
-REPO='Pyrexus/LastWave-CLI'
+REPO='Clash-Projects/LastWave-CLI'
 HOME=${HOME:-"${USERPROFILE:-}"}
 task_root=${LASTWAVE_INSTALL_ROOT:-"$HOME/.local"}
 task_dry_run=0

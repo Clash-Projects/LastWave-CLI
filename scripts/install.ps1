@@ -1,6 +1,6 @@
 # Install LastWave CLI and its playback tools as one registered `lastwave` command.
 # Remote one-liner:
-#   irm https://raw.githubusercontent.com/Pyrexus/LastWave-CLI/main/scripts/install.ps1 | iex
+#   irm https://raw.githubusercontent.com/Clash-Projects/LastWave-CLI/main/scripts/install.ps1 | iex
 [CmdletBinding(SupportsShouldProcess = $true)]
 param(
     [string]$InstallRoot = (Join-Path $env:LOCALAPPDATA 'LastWave'),
@@ -9,7 +9,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 -bor [Net.ServicePointManager]::SecurityProtocol
-$Repo = 'Pyrexus/LastWave-CLI'
+$Repo = 'Clash-Projects/LastWave-CLI'
 $UserAgent = 'LastWave-CLI-Installer'
 
 function Get-TargetTriple {
@@ -175,8 +175,17 @@ function Ensure-CompanionTools([string]$BinDir, [string]$Target) {
 
 $target = Get-TargetTriple
 $binDir = Join-Path $InstallRoot 'bin'
+$actionDesc = "Install LastWave CLI ($target), companion tools, and register lastwave on PATH"
+$shouldRun = if ($PSCmdlet) {
+    $PSCmdlet.ShouldProcess($binDir, $actionDesc)
+} elseif ($WhatIfPreference) {
+    Write-Host "What if: Performing the operation `"$actionDesc`" on target `"$binDir`"."
+    $false
+} else {
+    $true
+}
 
-if ($PSCmdlet.ShouldProcess($binDir, "Install LastWave CLI ($target), companion tools, and register `lastwave` on PATH")) {
+if ($shouldRun) {
     $installedFromRelease = $false
     if (-not $FromSource) {
         Write-Host "Checking GitHub Releases ($Repo) for $target..."

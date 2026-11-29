@@ -9,7 +9,7 @@ version = "1.0.0"
 edition = "2024"
 rust-version = "1.90"
 license = "GPL-3.0-only"
-repository = "https://github.com/Pyrexus/LastWave-CLI"
+repository = "https://github.com/Clash-Projects/LastWave-CLI"
 
 [workspace.dependencies]
 lastwave-core = { path = "crates/lastwave-core" }
