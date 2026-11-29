@@ -58,6 +58,24 @@ Use a truecolor terminal, at least **80 × 24**. A Nerd Font and terminal image 
 
 ## Installation
 
+### One-command install (recommended)
+
+Installs `lastwave`, companion playback tools (`mpv`, `yt-dlp`, `qjs`), and registers `lastwave` on your `PATH`:
+
+**Windows (PowerShell):**
+
+```powershell
+irm https://raw.githubusercontent.com/Pyrexus/LastWave-CLI/main/scripts/install.ps1 | iex
+```
+
+**macOS & Linux:**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Pyrexus/LastWave-CLI/main/scripts/install.sh | sh
+```
+
+Then open a new terminal and run `lastwave`.
+
 ### Download v1.0.0
 
 Choose your operating system and CPU. Windows uses `.zip`; macOS and Linux use `.tar.gz`.

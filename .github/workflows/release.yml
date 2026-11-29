@@ -1,5 +1,8 @@
 name: Package release
 on:
+  push:
+    tags:
+      - 'v*'
   workflow_dispatch:
     inputs:
       version:
@@ -8,7 +11,7 @@ on:
         required: true
         default: 1.0.0
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: package-release-${{ github.ref }}
   cancel-in-progress: false
@@ -44,8 +47,8 @@ jobs:
         run: |
           python - <<'PY'
           import os, re, tomllib
-          requested = os.environ['RELEASE_VERSION']
-          assert re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?', requested), 'Invalid version'
+          requested = os.environ.get('RELEASE_VERSION') or os.environ['GITHUB_REF_NAME'].removeprefix('v')
+          assert re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?', requested), f'Invalid version: {requested}'
           with open('Cargo.toml', 'rb') as source:
               actual = tomllib.load(source)['workspace']['package']['version']
           assert requested == actual, f'Requested {requested}; Cargo.toml declares {actual}'
@@ -69,16 +72,93 @@ jobs:
           if [ "$RUNNER_OS" = 'Windows' ]; then suffix='.exe'; fi
           "target/$RELEASE_TARGET/release/lastwave$suffix" --version
           "target/$RELEASE_TARGET/release/lastwave$suffix" --help
+      - name: Bundle companion playback tools (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p stage
+          python - <<'PY'
+          import hashlib, json, os, stat, urllib.request
+          target = os.environ['RELEASE_TARGET']
+          ytdlp_asset = {
+              'x86_64-unknown-linux-gnu': 'yt-dlp_linux',
+              'aarch64-unknown-linux-gnu': 'yt-dlp_linux_aarch64',
+              'x86_64-apple-darwin': 'yt-dlp_macos',
+              'aarch64-apple-darwin': 'yt-dlp_macos',
+          }[target]
+          qjs_asset = {
+              'x86_64-unknown-linux-gnu': 'qjs-linux-x86_64',
+              'aarch64-unknown-linux-gnu': 'qjs-linux-aarch64',
+              'x86_64-apple-darwin': 'qjs-darwin-x86_64',
+              'aarch64-apple-darwin': 'qjs-darwin-arm64',
+          }[target]
+
+          def fetch_verified(repo, asset, dest):
+              req = urllib.request.Request(
+                  f'https://api.github.com/repos/{repo}/releases/latest',
+                  headers={'User-Agent': 'LastWave-CLI-Release'},
+              )
+              rel = json.loads(urllib.request.urlopen(req, timeout=30).read())
+              match = next(a for a in rel['assets'] if a['name'] == asset)
+              digest = (match.get('digest') or '').removeprefix('sha256:').lower()
+              assert len(digest) == 64, f'Missing sha256 digest for {repo}/{asset}'
+              data = urllib.request.urlopen(match['browser_download_url'], timeout=120).read()
+              actual = hashlib.sha256(data).hexdigest().lower()
+              assert actual == digest, f'{asset} sha256 mismatch: {actual} != {digest}'
+              with open(dest, 'wb') as out:
+                  out.write(data)
+              os.chmod(dest, os.stat(dest).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+
+          fetch_verified('yt-dlp/yt-dlp', ytdlp_asset, 'stage/yt-dlp')
+          fetch_verified('quickjs-ng/quickjs', qjs_asset, 'stage/qjs')
+          PY
+      - name: Bundle companion playback tools (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path stage -Force | Out-Null
+          function Get-VerifiedReleaseAsset([string]$Repo, [string]$Asset, [string]$OutFile) {
+              $rel = Invoke-RestMethod "https://api.github.com/repos/$Repo/releases/latest" -Headers @{ 'User-Agent' = 'LastWave-CLI-Release' }
+              $item = $rel.assets | Where-Object { $_.name -eq $Asset } | Select-Object -First 1
+              if (-not $item) { throw "Asset $Asset not found in $Repo" }
+              $want = ($item.digest -replace '^sha256:', '').ToLowerInvariant()
+              if ($want.Length -ne 64) { throw "Missing sha256 digest for $Repo/$Asset" }
+              Invoke-WebRequest $item.browser_download_url -OutFile $OutFile
+              $got = (Get-FileHash $OutFile -Algorithm SHA256).Hash.ToLowerInvariant()
+              if ($got -ne $want) { throw "$Asset hash mismatch: $got != $want" }
+          }
+          $ytAsset = if ($env:RELEASE_TARGET -like 'aarch64-*') { 'yt-dlp_arm64.exe' } else { 'yt-dlp.exe' }
+          Get-VerifiedReleaseAsset 'yt-dlp/yt-dlp' $ytAsset 'stage/yt-dlp.exe'
+          Get-VerifiedReleaseAsset 'quickjs-ng/quickjs' 'qjs-windows-x86_64.exe' 'stage/qjs.exe'
+          if ($env:RELEASE_TARGET -eq 'x86_64-pc-windows-msvc') {
+              $mpvTmp = Join-Path $env:RUNNER_TEMP 'mpv-bundle'
+              New-Item -ItemType Directory -Path $mpvTmp -Force | Out-Null
+              $mpvArchive = Join-Path $mpvTmp 'mpv.7z'
+              Invoke-WebRequest 'https://github.com/shinchiro/mpv-winbuild-cmake/releases/download/20261111/mpv-x86_64-v3-20261111-git-bcde6b93cc.7z' -OutFile $mpvArchive
+              $mpvHash = (Get-FileHash $mpvArchive -Algorithm SHA256).Hash.ToLowerInvariant()
+              if ($mpvHash -ne '804e18a59dc556c00dacac17e2aa4e6ed9aedd6dd985783b22b62efabaab141e') {
+                  throw "Unexpected mpv archive hash: $mpvHash"
+              }
+              $sevenZip = (Get-Command 7z -ErrorAction SilentlyContinue).Source
+              if (-not $sevenZip) { $sevenZip = 'C:\Program Files\7-Zip\7z.exe' }
+              & $sevenZip x $mpvArchive "-o$mpvTmp" -y | Out-Null
+              if ($LASTEXITCODE -ne 0) { throw 'mpv extraction failed' }
+              $mpvExe = Get-ChildItem $mpvTmp -Filter mpv.exe -Recurse | Select-Object -First 1
+              if (-not $mpvExe) { throw 'mpv.exe was not found in the archive' }
+              Copy-Item $mpvExe.FullName 'stage/mpv.exe'
+          }
       - name: Package Unix
         if: runner.os != 'Windows'
         shell: bash
         run: |
-          mkdir -p stage dist
+          mkdir -p dist
           cp "target/$RELEASE_TARGET/release/lastwave" stage/lastwave
           cp README.md LICENSE THIRD_PARTY_LICENSES.md NOTICE CHANGELOG.md stage/
           cp -R docs stage/docs
           archive="lastwave-ytmusic-$RELEASE_TARGET.tar.gz"
-          tar -czf "dist/$archive" -C stage lastwave README.md LICENSE THIRD_PARTY_LICENSES.md NOTICE CHANGELOG.md docs
+          tar -czf "dist/$archive" -C stage lastwave yt-dlp qjs README.md LICENSE THIRD_PARTY_LICENSES.md NOTICE CHANGELOG.md docs
           if command -v sha256sum >/dev/null 2>&1; then
             (cd dist && sha256sum "$archive" > "$archive.sha256")
           else
@@ -88,7 +168,7 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Path stage,dist -Force | Out-Null
+          New-Item -ItemType Directory -Path dist -Force | Out-Null
           Copy-Item "target/$env:RELEASE_TARGET/release/lastwave.exe" stage/lastwave.exe
           Copy-Item README.md,LICENSE,THIRD_PARTY_LICENSES.md,NOTICE,CHANGELOG.md stage/
           Copy-Item docs stage/docs -Recurse
@@ -125,3 +205,14 @@ jobs:
           path: dist/*
           if-no-files-found: error
           retention-days: 14
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/* --clobber
+          else
+            gh release create "$tag" dist/* --title "LastWave CLI $tag" --generate-notes
+          fi
