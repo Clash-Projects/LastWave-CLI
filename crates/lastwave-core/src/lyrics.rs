@@ -11,7 +11,7 @@ pub struct Lyrics {
     /// Whether lines carry real timestamps.
     pub synced: bool,
     pub lines: Vec<LyricLine>,
-    /// Who provides the text, e.g. "Musixmatch" or "LRCLIB".
+    /// Who provides the text, e.g. "LRCLIB".
     pub provider: String,
 }
 

@@ -76,7 +76,7 @@ async fn the_queue_page_lists_what_plays_next() {
 async fn now_playing_shows_the_lyrics() {
     let mut h = Harness::demo().await;
     h.press(Char('z')).await;
-    assert!(h.shows("Lyrics · Musixmatch"));
+    assert!(h.shows("Lyrics · LRCLIB"));
     h.assert_screen("now_playing");
     h.press(Char('z')).await;
     assert!(h.shows("Good evening"));
