@@ -1015,7 +1015,10 @@ impl App {
         use lastwave_os::media::Command as Media;
         match command {
             Media::Toggle => self.run(Command::PlayPause),
-            Media::Play if !self.now.playing => self.run(Command::PlayPause),
+            Media::Play if self.resume.is_some() && self.is_connected() => self.run(Command::PlayPause),
+            Media::Play if self.now.track.is_some() && self.is_connected() => {
+                self.control(|c| c.unpause());
+            }
             // Pausing the local player twice stays paused, unlike toggling it.
             Media::Pause => {
                 self.control(|c| c.pause());

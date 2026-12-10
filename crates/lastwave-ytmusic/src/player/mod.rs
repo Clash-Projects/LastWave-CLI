@@ -53,6 +53,8 @@ const ATTEMPTS: u8 = 3;
 const MAX_SKIPS_IN_A_ROW: u32 = 5;
 /// A seek mpv took but never said it finished holds back the position this long at most.
 const SEEK_TIMEOUT: Duration = Duration::from_secs(10);
+/// Bounds how long an old mpv pause report may be ignored after a command.
+const PAUSE_REQUEST_TIMEOUT: Duration = Duration::from_secs(5);
 
 /// The YouTube Music player.
 #[derive(Clone)]
@@ -64,7 +66,7 @@ pub struct Player {
 enum Command {
     Play { context: String, track: Option<String>, position_ms: u32, shuffle: Option<bool> },
     Toggle { has_track: bool },
-    Pause,
+    SetPaused(bool),
     Next,
     Previous,
     Seek(u32),
@@ -137,7 +139,16 @@ impl Player {
     }
 
     pub fn pause(&self) -> Result<()> {
-        self.send(Command::Pause)
+        self.set_paused(true)
+    }
+
+    /// Resumes playback without toggling against a stale mpv property event.
+    pub fn unpause(&self) -> Result<()> {
+        self.set_paused(false)
+    }
+
+    fn set_paused(&self, paused: bool) -> Result<()> {
+        self.send(Command::SetPaused(paused))
     }
 
     pub fn next(&self) -> Result<()> {
@@ -295,6 +306,9 @@ struct Engine {
     /// A seek mpv took, to this position, and when.
     seeking: Option<(u32, Instant)>,
     volume: u16,
+    /// A pause/play command whose mpv property report has not arrived yet. This prevents an
+    /// older queued `pause` report from undoing an explicit command.
+    pause_request: Option<(bool, Instant)>,
     /// Whether mpv evens out loudness.
     normalize: bool,
     active: bool,
@@ -345,6 +359,7 @@ impl Engine {
             duration_ms: None,
             seeking: None,
             volume,
+            pause_request: None,
             normalize: false,
             active: false,
             autoplay: Autoplay::default(),
@@ -398,8 +413,11 @@ impl Engine {
                 self.play(context, track, position_ms, shuffle).await
             }
             Command::Toggle { has_track } => self.toggle(has_track).await,
-            Command::Pause => self.set_paused(true).await,
-            Command::Next => self.skip().await,
+            Command::SetPaused(paused) => self.set_paused(paused).await,
+            Command::Next => {
+                self.paused = false;
+                self.skip().await
+            }
             Command::Previous => self.previous().await,
             Command::Seek(position_ms) => self.seek(position_ms).await,
             Command::Volume(volume) => {
@@ -450,6 +468,7 @@ impl Engine {
                 Ok(())
             }
             Command::SkipTo(uri) => {
+                self.paused = false;
                 if self.queue.skip_to(&uri).is_none() {
                     bail!("{uri} isn't coming up");
                 }
@@ -484,6 +503,12 @@ impl Engine {
             loader.abort();
         }
         self.stop_audio().await?;
+        // An explicit play starts playback. A pause received while the context or
+        // stream URL loads is recorded after this and applied by `begin`.
+        self.paused = false;
+        // Ignore a delayed pause report from the track that was stopped. A pause
+        // arriving while this new context loads replaces this request.
+        self.pause_request = Some((false, Instant::now()));
         if let Some(track) = &track {
             self.emit(PlayerEvent::Loading { uri: track.clone(), position_ms });
             // The URL takes longer than the context; both are on their way at once.
@@ -532,11 +557,6 @@ impl Engine {
     async fn begin(&mut self, start_ms: u32) -> Result<()> {
         let Some(track) = self.queue.current().cloned() else { return self.stopped().await };
         self.stop_audio().await?;
-        // A song that starts plays, even if the one before was paused.
-        if self.paused {
-            self.mpv().await?.set("pause", json!(false)).await?;
-            self.paused = false;
-        }
         self.position_ms = start_ms;
         self.emit(PlayerEvent::Loading { uri: track.uri.clone(), position_ms: start_ms });
         self.emit(PlayerEvent::TrackChanged { track: current_track(&track) });
@@ -563,8 +583,15 @@ impl Engine {
         let start = (start_ms > 0).then(|| f64::from(start_ms) / 1000.0);
         let title = media_title(&track);
         let hdr_refs: Vec<(&str, &str)> = headers.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
-        let entry =
-            self.mpv().await?.load_with_headers(&url, false, start, &title, user_agent.as_deref(), &hdr_refs).await?;
+        // Set mpv's pause state before loading. A pause requested while the URL was being
+        // resolved must not allow a brief burst of audio when loadfile starts.
+        let paused = self.paused;
+        self.pause_request = Some((paused, Instant::now()));
+        let entry = {
+            let mpv = self.mpv().await?;
+            mpv.set("pause", json!(paused)).await?;
+            mpv.load_with_headers(&url, false, start, &title, user_agent.as_deref(), &hdr_refs).await?
+        };
         self.current = Some(Loaded { entry, uri: track.uri });
         // Loading in place of what played empties mpv's playlist, the song loaded ahead too.
         self.next = None;
@@ -653,7 +680,7 @@ impl Engine {
     }
 
     async fn toggle(&mut self, has_track: bool) -> Result<()> {
-        if self.current.is_some() || self.waiting.is_some() {
+        if self.current.is_some() || self.waiting.is_some() || self.starting.is_some() {
             return self.set_paused(!self.paused).await;
         }
         if has_track && self.queue.current().is_some() {
@@ -664,10 +691,24 @@ impl Engine {
     }
 
     async fn set_paused(&mut self, paused: bool) -> Result<()> {
-        if self.current.is_none() && self.waiting.is_none() {
+        if self.current.is_none() && self.waiting.is_none() && self.starting.is_none() {
+            if !paused && self.queue.current().is_some() {
+                self.paused = false;
+                return self.begin(0).await;
+            }
             return Ok(());
         }
-        self.mpv().await?.set("pause", json!(paused)).await
+        let changed = self.paused != paused;
+        self.paused = paused;
+        self.pause_request = Some((paused, Instant::now()));
+        if self.current.is_some() {
+            self.mpv().await?.set("pause", json!(paused)).await?;
+        }
+        if changed && (self.current.is_some() || self.waiting.is_some() || self.starting.is_some()) {
+            let position_ms = self.position_ms;
+            self.emit(if paused { PlayerEvent::Paused { position_ms } } else { PlayerEvent::Playing { position_ms } });
+        }
+        Ok(())
     }
 
     /// The user skipped.
@@ -680,6 +721,9 @@ impl Engine {
 
     async fn previous(&mut self) -> Result<()> {
         if self.position_ms < RESTART_AFTER_MS && self.queue.back().is_some() {
+            // Restarting via the previous track has always resumed playback. A previous
+            // request that only seeks to the start keeps a paused track paused.
+            self.paused = false;
             return self.begin(0).await;
         }
         self.seek(0).await
@@ -753,6 +797,16 @@ impl Engine {
             }
             MpvEvent::Property { id: mpv::PAUSE, data } => {
                 let paused = data.as_bool().unwrap_or(false);
+                if let Some((requested, sent)) = self.pause_request {
+                    if sent.elapsed() < PAUSE_REQUEST_TIMEOUT {
+                        if requested != paused {
+                            return Ok(());
+                        }
+                        self.pause_request = None;
+                    } else {
+                        self.pause_request = None;
+                    }
+                }
                 if paused != self.paused {
                     self.paused = paused;
                     if self.current.is_some() || self.waiting.is_some() {
@@ -994,7 +1048,14 @@ impl Engine {
         if let Some(track) = starting.track.clone().filter(|t| !found && t.starts_with(TRACK) && *t != starting.context)
         {
             tracing::info!("{track} isn't in {}; playing it with its radio", starting.context);
-            return self.play(track.clone(), Some(track), starting.position_ms, Some(starting.shuffle)).await;
+            // This is an automatic fallback for the same request, not a new user play. Preserve
+            // a pause made while the original context was loading.
+            let paused = self.paused;
+            self.play(track.clone(), Some(track), starting.position_ms, Some(starting.shuffle)).await?;
+            if paused {
+                self.set_paused(true).await?;
+            }
+            return Ok(());
         }
         if !found {
             tracing::warn!(

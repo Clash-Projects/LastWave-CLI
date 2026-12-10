@@ -6,12 +6,14 @@ use lastwave_audio::{
     quality::{EqBand, Processing},
 };
 use lastwave_core::paths::Paths;
+use lastwave_os::media::{Command as MediaCommand, Controls, State, Track as MediaTrack};
 use lastwave_sources::{PlaybackLocation, Source, SourceConfig};
 use serde::Deserialize;
 use serde_json::json;
 use std::{
     collections::BTreeMap,
     path::{Path, PathBuf},
+    sync::Arc,
     time::Duration,
 };
 
@@ -94,7 +96,16 @@ pub async fn audio(action: AudioAction) -> Result<()> {
             if !path.is_file() {
                 bail!("Choose an audio file");
             }
-            playback(path.to_str().context("Audio path is not Unicode")?, BTreeMap::new(), options).await
+            let metadata = lastwave_sources::track_from_path("local", &path).ok();
+            playback(
+                path.to_str().context("Audio path is not Unicode")?,
+                BTreeMap::new(),
+                options,
+                metadata.map(PlaybackMetadata::from_catalog).unwrap_or_else(|| PlaybackMetadata {
+                    title: path.file_stem().unwrap_or_default().to_string_lossy().into_owned(),
+                    ..PlaybackMetadata::default()
+                }),
+            )
         }
     }
 }
@@ -257,13 +268,37 @@ pub async fn source(paths: &Paths, action: SourceAction) -> Result<()> {
                 PlaybackLocation::File(path) => path.to_str().context("Audio path is not Unicode")?.to_owned(),
                 PlaybackLocation::Url(url) => url.to_string(),
             };
-            playback(&location, resolved.headers, options).await
+            playback(&location, resolved.headers, options, PlaybackMetadata::from_catalog(&track)).await
         }
         _ => unreachable!(),
     }
 }
 
-async fn playback(location: &str, headers: BTreeMap<String, String>, options: AudioOptions) -> Result<()> {
+#[derive(Clone, Default)]
+struct PlaybackMetadata {
+    title: String,
+    artist: String,
+    album: String,
+    duration: Duration,
+}
+
+impl PlaybackMetadata {
+    fn from_catalog(track: &lastwave_sources::CatalogTrack) -> Self {
+        Self {
+            title: track.title.clone(),
+            artist: track.artists.join(", "),
+            album: track.album.clone(),
+            duration: Duration::from_millis(track.duration_ms.unwrap_or_default()),
+        }
+    }
+}
+
+async fn playback(
+    location: &str,
+    headers: BTreeMap<String, String>,
+    options: AudioOptions,
+    metadata: PlaybackMetadata,
+) -> Result<()> {
     let args = options.processing().arguments()?;
     let mut fields = Vec::new();
     for (key, value) in headers {
@@ -274,6 +309,33 @@ async fn playback(location: &str, headers: BTreeMap<String, String>, options: Au
     }
     let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
     let mut player = Mpv::spawn(&args, tx).await?;
+    let (media_tx, mut media_rx) = tokio::sync::mpsc::unbounded_channel();
+    let controls = Controls::new(move |command| {
+        let _ = media_tx.send(command);
+    });
+    let volume = (options.volume.clamp(0.0, 100.0) * f64::from(u16::MAX) / 100.0).round() as u16;
+    let mut state = State {
+        track: Some(MediaTrack {
+            title: metadata.title.clone(),
+            artist: metadata.artist.clone(),
+            album: metadata.album.clone(),
+            duration: metadata.duration,
+            artwork: None,
+            link: None,
+        }),
+        volume,
+        ..State::default()
+    };
+    if let Some(controls) = &controls {
+        controls.update(state.clone());
+    }
+    // Keep the standalone owned-source command aligned with TUI/YouTube playback on suspend.
+    // The pause is intentionally not undone on wake: a suspended process cannot prove that the
+    // output device and stream are still valid.
+    let (power_tx, mut power_events) = tokio::sync::mpsc::unbounded_channel();
+    let _power_watch = lastwave_os::power::watch(Arc::new(move |event| {
+        let _ = power_tx.send(event);
+    }));
     // Authorization stays in private IPC, never in process command lines.
     if !fields.is_empty() {
         player.set("http-header-fields", json!(fields)).await?;
@@ -285,9 +347,45 @@ async fn playback(location: &str, headers: BTreeMap<String, String>, options: Au
         tokio::select! {
             signal=tokio::signal::ctrl_c()=>{break signal.context("Cannot listen for Ctrl-C");},
             _=&mut deadline=>break Ok(()),
+            Some(command) = media_rx.recv() => {
+                let result = match command {
+                    MediaCommand::Play => player.set("pause", json!(false)).await,
+                    MediaCommand::Pause => player.set("pause", json!(true)).await,
+                    MediaCommand::Toggle => player.set("pause", json!(!state.playing)).await,
+                    MediaCommand::Seek(position) => player.command(json!(["seek", position.as_secs_f64(), "absolute"])).await.map(drop),
+                    MediaCommand::Volume(volume) => {
+                        state.volume = volume;
+                        player.set("volume", json!(f64::from(volume) * 100.0 / f64::from(u16::MAX))).await
+                    }
+                    MediaCommand::Next | MediaCommand::Previous => Ok(()),
+                };
+                if let Err(err) = result {
+                    tracing::warn!("owned media control failed: {err:#}");
+                }
+            }
+            Some(lastwave_os::power::Event::Sleep) = power_events.recv()=> {
+                player.set("pause", json!(true)).await?;
+            }
+            Some(lastwave_os::power::Event::Wake) = power_events.recv()=> {}
             event=rx.recv()=>match event {
-                Some((_,MpvEvent::PlaybackRestart))=>println!("{}",serde_json::to_string(&player.telemetry().await)?),
-                Some((_,MpvEvent::EndFile{reason,..})) if reason=="eof"=>break Ok(()),
+                Some((_,MpvEvent::PlaybackRestart))=>{
+                    state.playing = true;
+                    if let Some(controls) = &controls { controls.update(state.clone()); }
+                    println!("{}",serde_json::to_string(&player.telemetry().await)?);
+                }
+                Some((_,MpvEvent::Property { id: lastwave_audio::PAUSE, data })) => {
+                    state.playing = !data.as_bool().unwrap_or(false);
+                    if let Some(controls) = &controls { controls.update(state.clone()); }
+                }
+                Some((_,MpvEvent::Property { id: lastwave_audio::TIME_POS, data })) => {
+                    state.position = Duration::from_secs_f64(data.as_f64().unwrap_or_default().max(0.0));
+                    if let Some(controls) = &controls { controls.update(state.clone()); }
+                }
+                Some((_,MpvEvent::EndFile{reason,..})) if reason=="eof"=>{
+                    state.playing = false;
+                    if let Some(controls) = &controls { controls.update(state.clone()); }
+                    break Ok(())
+                }
                 Some((_,MpvEvent::EndFile{reason,..})) if reason=="error"=>break Err(anyhow::anyhow!("Audio playback failed")),
                 Some((_,MpvEvent::Exited))|None=>break Err(anyhow::anyhow!("Audio process exited")),
                 _=>{}

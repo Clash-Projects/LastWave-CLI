@@ -242,6 +242,20 @@ impl Fake {
         Ok(())
     }
 
+    pub fn unpause(&self) -> Result<()> {
+        self.record("unpause".into());
+        let position_ms = {
+            let mut state = self.state();
+            let Some(playing) = state.playing.as_mut() else { return Ok(()) };
+            let position_ms = playing.position_ms();
+            playing.position_ms = position_ms;
+            playing.since = Some(Instant::now());
+            position_ms
+        };
+        self.send(PlayerEvent::Playing { position_ms });
+        Ok(())
+    }
+
     pub fn next(&self) -> Result<()> {
         self.record("next".into());
         self.skip(1);

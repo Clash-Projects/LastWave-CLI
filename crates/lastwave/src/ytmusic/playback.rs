@@ -1,11 +1,11 @@
 //! `lastwave play` for YouTube Music: mpv plays, lastwave's queue goes on, and the system's media
 //! controls follow.
 
-use std::time::Duration;
+use std::{sync::Arc, time::Duration};
 
 use anyhow::{Result, anyhow};
 use lastwave_core::{config::Config, paths::Paths, player::PlayerEvent};
-use lastwave_os::media::Command;
+use lastwave_os::{media::Command, power::Event as PowerEvent};
 use lastwave_ytmusic::{Player, YtMusic, playable};
 use tokio::sync::mpsc;
 
@@ -22,6 +22,10 @@ pub async fn play(paths: &Paths, input: &str, shuffle: bool) -> Result<()> {
     let playable = playable(input)?;
     let (events_tx, mut events) = mpsc::unbounded_channel();
     let player = Player::spawn(YtMusic::new(paths)?, paths, VOLUME, events_tx).await?;
+    let (power_tx, mut power_events) = mpsc::unbounded_channel();
+    let _power_watch = lastwave_os::power::watch(Arc::new(move |event| {
+        let _ = power_tx.send(event);
+    }));
     // As Settings has it.
     if Config::load(paths).is_ok_and(|config| config.normalize_volume == Some(true)) {
         player.set_normalize(true)?;
@@ -40,7 +44,13 @@ pub async fn play(paths: &Paths, input: &str, shuffle: bool) -> Result<()> {
     let mut tick = tokio::time::interval(Duration::from_millis(250));
     let result = loop {
         tokio::select! {
-            Some(event) = media_events.recv() => media.on_event(event, |command| control(&player, command, paused)),
+            Some(event) = media_events.recv() => media.on_event(event, |command| control(&player, command)),
+            Some(PowerEvent::Sleep) = power_events.recv() => {
+                if let Err(err) = player.pause() {
+                    tracing::warn!("cannot pause for system sleep: {err:#}");
+                }
+            }
+            Some(PowerEvent::Wake) = power_events.recv() => {}
             Some(event) = events.recv() => {
                 media.on_player(&event);
                 match event {
@@ -81,11 +91,10 @@ pub async fn play(paths: &Paths, input: &str, shuffle: bool) -> Result<()> {
 }
 
 /// Hands a request from the system's media controls to the player.
-fn control(player: &Player, command: Command, paused: bool) -> Result<()> {
+fn control(player: &Player, command: Command) -> Result<()> {
     match command {
-        Command::Play if paused => player.toggle(true),
-        Command::Pause if !paused => player.pause(),
-        Command::Play | Command::Pause => Ok(()),
+        Command::Play => player.unpause(),
+        Command::Pause => player.pause(),
         Command::Toggle => player.toggle(true),
         Command::Next => player.next(),
         Command::Previous => player.previous(),

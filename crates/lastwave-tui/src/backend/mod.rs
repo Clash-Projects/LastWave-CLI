@@ -192,6 +192,11 @@ impl Player {
         dispatch!(self, Player, player => player.pause())
     }
 
+    /// Resumes without toggling against a delayed player-state report.
+    pub fn unpause(&self) -> Result<()> {
+        dispatch!(self, Player, player => player.unpause())
+    }
+
     pub fn next(&self) -> Result<()> {
         dispatch!(self, Player, player => player.next())
     }

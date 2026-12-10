@@ -95,6 +95,10 @@ impl Controller {
         self.0.pause()
     }
 
+    pub fn unpause(&self) -> Result<()> {
+        self.0.unpause()
+    }
+
     pub fn next(&self) -> Result<()> {
         self.0.next()
     }
